@@ -68,3 +68,5 @@ Game covers (img/cv-*.webp), Wikimedia Commons, cropped and resized (cv-num: wal
 - Elevator Call Button.jpg | Dieselducy | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Elevator_Call_Button.jpg
 - Telling Secrets (Unsplash).jpg | Ben White | CC0 | https://commons.wikimedia.org/wiki/File:Telling_Secrets_(Unsplash).jpg
 - Slackline highline Tisa CZE.jpg | Stefan Junghannss | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Slackline_highline_Tisa_CZE.jpg
+
+Theme fonts (fonts/messiri-*, changa*-*, lalezar-*, alex*-*): El Messiri, Changa, Lalezar, Alexandria. SIL Open Font License 1.1, via Fontsource.
