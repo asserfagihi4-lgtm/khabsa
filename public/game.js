@@ -45,7 +45,7 @@ function rain(cs){if(calm)return;if(th!=='pixel')cs=[cs[0],...PAL[th]];for(let i
 async function count(end='يلا!'){const c=$('#cd');stage.onclick=null;for(const n of[3,2,1]){c.className='on';c.innerHTML=`<span>${n}</span>`;snd('cnt');await sleep(600)}c.className='on t';c.innerHTML=`<span>${end}</span>`;snd('go');await sleep(450);c.className='';snap()}
 /* الصورة تطلع من بكسلات كبيرة لين توضح */
 const load=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});
-function mosaic(cv,m){const k=Math.min(1,960/m.naturalWidth),W=cv.width=Math.round(m.naturalWidth*k),H=cv.height=Math.round(m.naturalHeight*k),x=cv.getContext('2d'),t=document.createElement('canvas'),q=t.getContext('2d'),steps=calm?[0]:[9,16,28,52,96,0];let i=0;(function f(){if(!cv.isConnected&&i)return;const n=steps[i++];if(!n){x.imageSmoothingEnabled=true;x.drawImage(m,0,0,W,H);return}t.width=n;t.height=Math.max(1,Math.round(n*H/W));q.drawImage(m,0,0,t.width,t.height);x.imageSmoothingEnabled=th!=='pixel';x.drawImage(t,0,0,W,H);setTimeout(f,95)})()}
+function mosaic(cv,m){const k=/\.svg$/.test(m.src)?960/m.naturalWidth:Math.min(1,960/m.naturalWidth),W=cv.width=Math.round(m.naturalWidth*k),H=cv.height=Math.round(m.naturalHeight*k),x=cv.getContext('2d'),t=document.createElement('canvas'),q=t.getContext('2d'),steps=calm?[0]:[9,16,28,52,96,0];let i=0;(function f(){if(!cv.isConnected&&i)return;const n=steps[i++];if(!n){x.imageSmoothingEnabled=true;x.drawImage(m,0,0,W,H);return}t.width=n;t.height=Math.max(1,Math.round(n*H/W));q.drawImage(m,0,0,t.width,t.height);x.imageSmoothingEnabled=th!=='pixel';x.drawImage(t,0,0,W,H);setTimeout(f,95)})()}
 /* شاشة تنتظر: fn(قيمة، إنهاء، الزر) */
 const live=(h,t,fn,init)=>new Promise(r=>{show(h,t);let over=false;const done=x=>{if(over)return;over=true;stopT();stage.onclick=null;keyFn=null;cur=null;r(x)};cur=v=>{snd('tap');fn(v,done,null)};stage.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled){snd('tap');fn(b.dataset.v,done,b)}};init?.(done)});
 /* ───── شاشة المقدم: الجوال يشوف نفس أزرار الشاشة + الجواب ───── */
@@ -55,7 +55,7 @@ const hosted=()=>!!Net.on.h;
 function snap(){clearTimeout(stimer);stimer=setTimeout(()=>{
   if(!Net.ok)return;const loc=document.body.classList.contains('loc'),tx=e=>e?.textContent.replace(/\s+/g,' ').trim().slice(0,110)||'';
   const o={kind:'host',hs:$('.setup')?1:0,ti:tx(stage.querySelector('h2'))||tx(stage.querySelector('.big')),no:tx(stage.querySelector('.note')),loc,ans:hx?.ans||'',ex:hx?.extra||[],inp:!!$('form.ans')&&!hx?.extra&&!loc,
-    b:loc||$('#cd').className||document.body.classList.contains('vs')?[]:[...stage.querySelectorAll('[data-v]')].filter(b=>!b.disabled&&!['own','cr','solo'].includes(b.dataset.v)).slice(0,24).map(b=>[b.dataset.v,(b.getAttribute('aria-label')||tx(b)).slice(0,60),/\b(main|c0|c1)\b/.exec(b.className)?.[1]||'']),
+    b:loc||$('#cd').className||document.body.classList.contains('vs')?[]:[...stage.querySelectorAll('[data-v]')].filter(b=>!b.disabled&&!['own','cr','solo','rz'].includes(b.dataset.v)).slice(0,24).map(b=>[b.dataset.v,(b.getAttribute('aria-label')||tx(b)).slice(0,60),/\b(main|c0|c1)\b/.exec(b.className)?.[1]||'']),
     g:!!g,on:S.on,sc:[0,1].map(t=>[S.t[t].n,g?g[t]:S.t[t].w]),ck:!!T,run:!!T?.run,mu:!S.nomus,th};
   if(o.hs){o.t=S.t.map(x=>({n:x.n,p:x.p}));o.target=S.target}
   const k=JSON.stringify(o);if(k!==skey){skey=k;sid++;Net.put('h',{...o,sid,left:T?Math.ceil(T.left):0})}},50)}
@@ -114,7 +114,13 @@ async function ready(t,k,sub){
   Net.cb=null;if(v){await wait(`<div class="c"><p class="note">الكلمات بتطلع على جواله بس</p><h2>${esc(pl(t,k))}، جاهز؟</h2><button class="main" data-v="1">جاهز</button></div>`,t);return true}
   document.body.classList.add('loc');await pass(pl(t,k),t,sub);document.body.classList.remove('loc');return false}
 const all=async(txt,t,b='كملوا')=>{const v=await wait(`<div class="c">${txt}<button class="main" data-v="1" autofocus>${b}</button></div>`,t);if(b.includes('ابدأ'))await count();return v};
-function draw(id,arr,n){let u=S.used[id]||[];let free=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(free.length<n){u=[];free=arr.map((_,i)=>i)}const k=shuf(free).slice(0,n);S.used[id]=[...u,...k];save();return k.map(i=>arr[i])}
+/* الذاكرة: كل سؤال طلع ما يرجع إلا إذا خلصت قائمته كلها */
+function draw(id,arr,n){let u=(S.used[id]||[]).filter(i=>i<arr.length),free=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))),k=free.slice(0,n);if(k.length<n){u=[...k];const m=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))).slice(0,n-k.length);k=[...k,...m];u=[]}S.used[id]=[...u,...k];save();return k.map(i=>arr[i])}
+const deckLen=d=>d.gen?0:d.d.split('|').length;
+const BANK={hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK};
+const bankSize=()=>Object.values(BANK).reduce((a,x)=>a+x.length,0)+DECKS.reduce((a,d)=>a+deckLen(d),0);
+const bankUsed=()=>Object.values(S.used).reduce((a,x)=>a+x.length,0);
+const sums=()=>Array.from({length:60},()=>{const r=n=>1+Math.random()*n|0,k=r(4);if(k===1){const a=10+r(80),b=5+r(40);return[`${a} + ${b}`,a+b]}if(k===2){const a=30+r(60),b=r(28);return[`${a} − ${b}`,a-b]}if(k===3){const a=1+r(11),b=1+r(11);return[`${a} × ${b}`,a*b]}const b=1+r(9),c=1+r(9);return[`${b*c} ÷ ${b}`,c]}).map(([a,b])=>({q:a,a:String(b),ltr:1}));
 let streak=[0,0],shT=0;
 const pickOne=a=>a[Math.random()*a.length|0];
 function shout(tx,c='var(--yt)',big){const e=$('#sh');clearTimeout(shT);e.innerHTML=`<span style="--sc:${c}" class="${big?'big2':''}">${tx}</span>`;shT=setTimeout(()=>e.innerHTML='',big?1300:950);if(big){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}}
@@ -125,7 +131,8 @@ const add=(t,n)=>{g[t]+=n;snd(n?'ok':'no');bar();if(n)good(t);else bad(t);if(n){
 /* ───── الألعاب ───── */
 const PLAY={
 async race(){
-  const mk=d=>shuf(d.d.split('|').map(x=>{const[f,a]=x.split('=');return d.dir?{img:`${d.dir}/${f}.${d.dir==='flags'?'svg':'webp'}`,a}:{q:f,a}}));
+  const mk=d=>{if(d.gen)return sums();const id='r:'+d.n,all=d.d.split('|').map(x=>{const[f,a]=x.split('=');return d.dir?{img:`${d.dir}/${f}.${d.dir==='img'?'webp':'svg'}`,a,f,id}:{q:f,a,f,id}});let u=S.used[id]||[],l=all.filter(x=>!u.includes(x.f));if(!l.length){S.used[id]=[];l=all}return shuf(l)};
+  const seen=x=>{if(!x.id)return;const u=S.used[x.id]??=[];if(!u.includes(x.f)){u.push(x.f);save()}};
   const cov=d=>d.cover==='sa'?'flags/sa.svg':`img/${d.cover}.webp`;
   let played=[];
   for(let r=0;g[0]<2&&g[1]<2;r++){
@@ -139,9 +146,9 @@ async race(){
     await all(`<p class="note">${cat==='own'?'صوركم':DECKS[cat].n}</p><h2>${esc(pl(t,r))} يبدأ</h2><p class="note">${esc(pl(1-t,r))}، خلك جاهز</p>`,t,'ابدأ');
     for(;;){
       const x=queue.shift();queue.push(next());const m=await x.m;
-      if(x.img&&!m)continue;
+      if(x.img&&!m)continue;seen(x);
       const side=i=>`<div class="pl ${i===t?'on':''}"><canvas class="av" data-g="${i}-${r%cnt(i)}-0"></canvas><b>${esc(pl(i,r))}</b>${i===t?CLK:`<s>${Math.ceil(left[i])}</s>`}</div>`;
-      const v=await live(`<div class="c" style="gap:14px"><div class="duel">${side(0)}<div class="frame" id="pc">${m?'<canvas role="img" aria-label="خمن الصورة"></canvas>':`<p class="pix">${esc(x.q)}</p>`}</div>${side(1)}</div><div class="row"><button class="main" data-v="ok" autofocus>صح</button><button data-v="pass">باس</button></div><p class="note">${prev?'اللي قبل: '+esc(prev):''}</p></div>`,t,(v,d)=>{stage.querySelectorAll('[data-v]').forEach(b=>b.disabled=true);$('#clk').disabled=true;if(T)T.run=true;if(v==='ok'){left[t]=T.left;snd('ok');$('#pc').classList.add('hit');const b=$('#pc').getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,[TC[t],'#fff'],24);d(v)}else{snd('no');shout('باس','var(--shn)');$('#pc').insertAdjacentHTML('beforeend',`<div class="ansr">${esc(x.a)}</div>`);sleep(3000).then(()=>{if(T)left[t]=T.left;d(v)})}},d=>{tell(x.a);if(m)mosaic($('#pc canvas'),m);startT(left[t],()=>d('lose'),40)});
+      const v=await live(`<div class="c" style="gap:14px"><div class="duel">${side(0)}<div class="frame" id="pc">${m?'<canvas role="img" aria-label="خمن الصورة"></canvas>':`<p class="pix ${x.q.length>22?'l3':x.q.length>11?'l2':''}" ${x.ltr?'dir="ltr"':''}>${esc(x.q)}</p>`}</div>${side(1)}</div><div class="row"><button class="main" data-v="ok" autofocus>صح</button><button data-v="pass">باس</button></div><p class="note">${prev?'اللي قبل: '+esc(prev):''}</p></div>`,t,(v,d)=>{stage.querySelectorAll('[data-v]').forEach(b=>b.disabled=true);$('#clk').disabled=true;if(T)T.run=true;if(v==='ok'){left[t]=T.left;snd('ok');$('#pc').classList.add('hit');const b=$('#pc').getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,[TC[t],'#fff'],24);d(v)}else{snd('no');shout('باس','var(--shn)');$('#pc').insertAdjacentHTML('beforeend',`<div class="ansr">${esc(x.a)}</div>`);sleep(3000).then(()=>{if(T)left[t]=T.left;d(v)})}},d=>{tell(x.a);if(m)mosaic($('#pc canvas'),m);startT(left[t],()=>d('lose'),40)});
       prev=x.a;
       if(v==='lose'){add(1-t,1);shout('راحت عليك!','#ff304a',1);snd('boo');await all(`<h2>خلص وقت ${esc(pl(t,r))}</h2><p class="note">الجواب كان</p><p class="big">${esc(x.a)}</p><p class="note">الجولة لـ ${tn(1-t)}</p>`,1-t);break}
       if(v==='ok')t=1-t;
@@ -227,7 +234,7 @@ async mind(){
   }
 },
 async coin(){
-  const qs=draw('coin',COIN,3);
+  const qs=shuf([...draw('coin',COIN,2),...draw('coinx',COINX,1)]);
   for(let r=0;r<3;r++){
     const [q,ans,...o]=qs[r],op=shuf([ans,...o]);
     const b=await secret([0,1].map(t=>({t,k:r,note:'تشاوروا مع بعض. الفريق الثاني لا يشوف',spec:{kind:'split',q,o:op,total:10,step:1,unit:'قرش',sec:60}})),'وزعوا قروشكم',ans);
@@ -240,7 +247,7 @@ async coin(){
   }
 },
 async num(){
-  const qs=draw('num',NUM,3);
+  const qs=shuf([...draw('num',NUM,2),...draw('numx',NUMX,1)]);
   for(let r=0;r<3;r++){
     const [q,ans]=qs[r];
     const one=await secret([0,1].map(t=>({t,k:r,spec:{kind:'num',q}})),'التخمين الأول',String(ans));
@@ -302,13 +309,13 @@ function home(){
   $('#vs').innerHTML='';document.body.classList.remove('vs');World.set('hub');Music.set('calm');
   gen++;g=null;S.on=false;Net.cb=null;document.body.classList.remove('loc');const qr=Net.ok&&!solo||hosted();const w=[386,388,376,134,248,221,139,82,385,362,238,72,339,384,107,325,64,266,390,299,377,98,256,269,214,340,359,305,130,331,140,270,252,118,412,197];
   show(`<div class="wall" aria-hidden="true">${[0,1,2,3,4,5].map(c=>`<div>${w.slice(c*6,c*6+6).map(n=>`<img src="img/${n}.webp" alt="">`).join('')}</div>`).join('')}</div>
-  <div class="home"><h1>خبصة</h1><p class="note">11 لعبة، فريقين، وشاشة وحدة</p>${qr?`<div class="setup">${hosted()?`<div class="seat hs"><b>المقدم معنا</b><div class="okk">متصل</div><small>يجهز الفرق من جواله</small></div>`:`<div class="seat hs"><b>باركود المقدم</b>${Net.qr('h')}<small>المقدم يصوره، ومن جواله يتحكم بكل شي</small></div>${roomNote()}<button class="alt" data-v="solo">بدون مقدم، جهزوها من هنا</button>`}</div>`:`<form class="set"><div class="vs">
+  <div class="home"><h1>خبصة</h1><p class="note">11 لعبة وأكثر من ${Math.floor(bankSize()/100)*100} سؤال${bankUsed()?`، طلع لكم منها ${bankUsed()}`:''}</p>${qr?`<div class="setup">${hosted()?`<div class="seat hs"><b>المقدم معنا</b><div class="okk">متصل</div><small>يجهز الفرق من جواله</small></div>`:`<div class="seat hs"><b>باركود المقدم</b>${Net.qr('h')}<small>المقدم يصوره، ومن جواله يتحكم بكل شي</small></div>${roomNote()}<button class="alt" data-v="solo">بدون مقدم، جهزوها من هنا</button>`}</div>`:`<form class="set"><div class="vs">
   ${[0,1].map(t=>`<fieldset class="t${t}"><label>اسم الفريق<input id="n${t}" maxlength="16" value="${tn(t)}"></label><label>اللاعبين، بينهم فاصلة<input id="p${t}" maxlength="120" value="${esc(S.t[t].p)}"></label></fieldset>`).join('<b>ضد</b>')}</div>
   <p class="note">الفوز لأول فريق يوصل</p><div class="seg">${[2,3,4,5,6].map(n=>`<label><input type="radio" name="tg" id="tg${n}" value="${n}" ${n===S.target?'checked':''}><span>${n}</span></label>`).join('')}</div>
-  <button data-v="go">ابدأ اللعب</button></form>`}<button class="sm" data-v="cr">حقوق الصور</button></div>`);
+  <button data-v="go">ابدأ اللعب</button></form>`}<div class="row"><button class="sm" data-v="cr">حقوق الصور</button>${bankUsed()?'<button class="sm" data-v="rz">صفّر ذاكرة الأسئلة</button>':''}</div></div>`);
   const sync=()=>{for(const t of[0,1]){S.t[t].n=$('#n'+t).value.trim()||['الصقور','النمور'][t];S.t[t].p=$('#p'+t).value}S.target=+$('[name=tg]:checked').value;save()};
   if(!qr)stage.oninput=sync;
-  stage.onclick=e=>{const v=e.target.dataset.v;if(v==='cr')credits();if(v==='solo'){solo=true;home()}if(v==='go'){sync();begin()}};
+  stage.onclick=e=>{const v=e.target.dataset.v;if(v==='cr')credits();if(v==='rz'){if(e.target.dataset.s){S.used={};save();home()}else{e.target.dataset.s=1;e.target.textContent='متأكدين؟ بترجع الأسئلة القديمة'}}if(v==='solo'){solo=true;home()}if(v==='go'){sync();begin()}};
   snap();
 }
 function lobby(){

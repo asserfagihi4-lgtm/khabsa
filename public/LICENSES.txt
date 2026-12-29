@@ -70,3 +70,6 @@ Game covers (img/cv-*.webp), Wikimedia Commons, cropped and resized (cv-num: wal
 - Slackline highline Tisa CZE.jpg | Stefan Junghannss | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Slackline_highline_Tisa_CZE.jpg
 
 Theme fonts (fonts/messiri-*, changa*-*, lalezar-*, alex*-*): El Messiri, Changa, Lalezar, Alexandria. SIL Open Font License 1.1, via Fontsource.
+
+Country shapes (maps/*.svg): made from Natural Earth via world-atlas, public domain.
+Country areas and borders used to build questions in bank.js: mledoze/countries (world-countries), ODbL 1.0, https://github.com/mledoze/countries

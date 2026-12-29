@@ -208,3 +208,4 @@
 [data-th=majlis]{--so:#fffaf0;--shn:#2a1a14}
 [data-th=majlis] .hp #stage{padding-top:14px}
 [data-th=studio] .fb .pix{background:#fff}
+@media(min-width:1000px){[data-th=majlis] #stage:has(.cats){padding-inline:46px}}
