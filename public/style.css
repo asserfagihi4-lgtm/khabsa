@@ -171,3 +171,4 @@ label{font-weight:700;display:grid;gap:4px}
 .hb{display:grid;gap:12px}.hb.many{grid-template-columns:1fr 1fr;gap:8px}.hb button{min-height:72px;font-size:20px}.hb.many button{min-height:58px;font-size:16px;padding-inline:8px}
 .hp .opts button{font-size:20px}
 .hsc b{margin-bottom:6px}
+.home h1{margin-bottom:.16em}
