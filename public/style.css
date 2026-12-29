@@ -1,4 +1,4 @@
-@font-face{font-family:Pixel;src:url(fonts/pixel-ar.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Pixel;src:url(fonts/pixel-ar-v2.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Pixel;src:url(fonts/pixel-la.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0000-002F,U+003A-00FF,U+2000-206F,U+2212}
 @font-face{font-family:Pixel;src:url(fonts/pixel-num.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0030-0039}
 @font-face{font-family:Plex;src:url(fonts/plex-ar-500.woff2);font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
@@ -170,3 +170,4 @@ label{font-weight:700;display:grid;gap:4px}
 .hti{text-align:center}.hti h3{font-size:26px}
 .hb{display:grid;gap:12px}.hb.many{grid-template-columns:1fr 1fr;gap:8px}.hb button{min-height:72px;font-size:20px}.hb.many button{min-height:58px;font-size:16px;padding-inline:8px}
 .hp .opts button{font-size:20px}
+.hsc b{margin-bottom:6px}
