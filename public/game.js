@@ -45,7 +45,17 @@ function rain(cs){if(calm)return;if(th!=='pixel')cs=[cs[0],...PAL[th]];for(let i
 async function count(end='يلا!'){const c=$('#cd');stage.onclick=null;for(const n of[3,2,1]){c.className='on';c.innerHTML=`<span>${n}</span>`;snd('cnt');await sleep(600)}c.className='on t';c.innerHTML=`<span>${end}</span>`;snd('go');await sleep(450);c.className='';snap()}
 /* الصورة تطلع من بكسلات كبيرة لين توضح */
 const load=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});
-function mosaic(cv,m){const k=/\.svg$/.test(m.src)?960/m.naturalWidth:Math.min(1,960/m.naturalWidth),W=cv.width=Math.round(m.naturalWidth*k),H=cv.height=Math.round(m.naturalHeight*k),x=cv.getContext('2d'),t=document.createElement('canvas'),q=t.getContext('2d'),steps=calm?[0]:[9,16,28,52,96,0];let i=0;(function f(){if(!cv.isConnected&&i)return;const n=steps[i++];if(!n){x.imageSmoothingEnabled=true;x.drawImage(m,0,0,W,H);return}t.width=n;t.height=Math.max(1,Math.round(n*H/W));q.drawImage(m,0,0,t.width,t.height);x.imageSmoothingEnabled=th!=='pixel';x.drawImage(t,0,0,W,H);setTimeout(f,95)})()}
+/* صور ويكيميديا وقت اللعب: نجيب روابط دفعة دفعة، وإذا انقطعت نرجع للصور المحلية */
+const WU={},zz=ms=>new Promise(r=>setTimeout(r,ms));let wikiBad=0;
+const wikiApi=async(h,p)=>{for(let i=0;i<3;i++){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000),r=await fetch(`https://${h}/w/api.php?`+new URLSearchParams({action:'query',format:'json',formatversion:2,origin:'*',...p}),{signal:c.signal});clearTimeout(t);if(r.ok)return(await r.json()).query||{}}catch{}await zz(700*(i+1))}return null};
+function wikiAsk(keys){
+  const n=[...new Set(keys)].filter(k=>!WU[k]),ids=n.filter(k=>/^\d+$/.test(k)&&+k>9999),ts=n.filter(k=>!ids.includes(k));
+  const put=(ks,pr)=>{for(const k of ks)WU[k]=pr.then(o=>{if(!o)delete WU[k];return o?.[k]||null})};
+  for(let i=0;i<ids.length;i+=50){const c=ids.slice(i,i+50);put(c,wikiApi('commons.wikimedia.org',{pageids:c.join('|'),prop:'imageinfo',iiprop:'url',iiurlwidth:960}).then(q=>q&&Object.fromEntries((q.pages||[]).map(p=>[p.pageid,p.imageinfo?.[0]?.thumburl]))))}
+  for(let i=0;i<ts.length;i+=50){const c=ts.slice(i,i+50);put(c,wikiApi('en.wikipedia.org',{titles:c.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:960,pilimit:50,redirects:1}).then(q=>{if(!q)return null;const m=a=>Object.fromEntries((a||[]).map(y=>[y.from,y.to])),nr=m(q.normalized),rd=m(q.redirects),pg=Object.fromEntries((q.pages||[]).map(p=>[p.title,p.thumbnail?.source]));return Object.fromEntries(c.map(t=>{let u=nr[t]||t;u=rd[u]||u;return[t,pg[u]]}))}))}
+}
+const wikiLoad=async k=>{wikiAsk([k]);for(let i=0;i<2;i++){const u=await WU[k];const m=u&&await Promise.race([load(u),zz(9000).then(()=>null)]);if(m){m.wk=1;wikiBad=0;return m}if(!u)break;await zz(1200)}wikiBad++;return null};
+function mosaic(cv,m){const bg=(c,w,h)=>{if(m.wk){c.fillStyle='#fff';c.fillRect(0,0,w,h)}};const k=/\.svg$/.test(m.src)?960/m.naturalWidth:Math.min(1,960/m.naturalWidth),W=cv.width=Math.round(m.naturalWidth*k),H=cv.height=Math.round(m.naturalHeight*k),x=cv.getContext('2d'),t=document.createElement('canvas'),q=t.getContext('2d'),steps=calm?[0]:[9,16,28,52,96,0];let i=0;(function f(){if(!cv.isConnected&&i)return;const n=steps[i++];if(!n){x.imageSmoothingEnabled=true;bg(x,W,H);x.drawImage(m,0,0,W,H);return}t.width=n;t.height=Math.max(1,Math.round(n*H/W));bg(q,t.width,t.height);q.drawImage(m,0,0,t.width,t.height);x.imageSmoothingEnabled=th!=='pixel';x.drawImage(t,0,0,W,H);setTimeout(f,95)})()}
 /* شاشة تنتظر: fn(قيمة، إنهاء، الزر) */
 const live=(h,t,fn,init)=>new Promise(r=>{show(h,t);let over=false;const done=x=>{if(over)return;over=true;stopT();stage.onclick=null;keyFn=null;cur=null;r(x)};cur=v=>{snd('tap');fn(v,done,null)};stage.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled){snd('tap');fn(b.dataset.v,done,b)}};init?.(done)});
 /* ───── شاشة المقدم: الجوال يشوف نفس أزرار الشاشة + الجواب ───── */
@@ -117,7 +127,7 @@ async function ready(t,k,sub){
 const all=async(txt,t,b='كملوا')=>{const v=await wait(`<div class="c">${txt}<button class="main" data-v="1" autofocus>${b}</button></div>`,t);if(b.includes('ابدأ'))await count();return v};
 /* الذاكرة: كل سؤال طلع ما يرجع إلا إذا خلصت قائمته كلها */
 function draw(id,arr,n){let u=(S.used[id]||[]).filter(i=>i<arr.length),free=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))),k=free.slice(0,n);if(k.length<n){u=[...k];const m=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))).slice(0,n-k.length);k=[...k,...m];u=[]}S.used[id]=[...u,...k];save();return k.map(i=>arr[i])}
-const deckLen=d=>d.gen?0:d.d.split('|').length;
+const deckLen=d=>d.gen?0:d.d.split('|').length+(WIKI[d.n]?WIKI[d.n].split('|').length:0);
 const BANK={hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK};
 const bankSize=()=>Object.values(BANK).reduce((a,x)=>a+x.length,0)+DECKS.reduce((a,d)=>a+deckLen(d),0);
 const bankUsed=()=>Object.values(S.used).reduce((a,x)=>a+x.length,0);
@@ -132,7 +142,7 @@ const add=(t,n)=>{g[t]+=n;snd(n?'ok':'no');bar();if(n)good(t);else bad(t);if(n){
 /* ───── الألعاب ───── */
 const PLAY={
 async race(){
-  const mk=d=>{if(d.gen)return sums();const id='r:'+d.n,all=d.d.split('|').map(x=>{const[f,a]=x.split('=');return d.dir?{img:`${d.dir}/${f}.${d.dir==='img'?'webp':'svg'}`,a,f,id}:{q:f,a,f,id}});let u=S.used[id]||[],l=all.filter(x=>!u.includes(x.f));if(!l.length){S.used[id]=[];l=all}return shuf(l)};
+  const mk=d=>{if(d.gen)return sums();const id='r:'+d.n,all=d.d.split('|').map(x=>{const[f,a]=x.split('=');return d.dir?{img:`${d.dir}/${f}.${d.dir==='img'?'webp':'svg'}`,a,f,id}:{q:f,a,f,id}});if(WIKI[d.n]&&wikiBad<4)for(const y of WIKI[d.n].split('|')){const[w,a]=y.split('=');all.push({w,a,f:'w'+w,id})}let u=S.used[id]||[],l=all.filter(x=>!u.includes(x.f));if(!l.length){S.used[id]=[];l=all}return shuf(l)};
   const seen=x=>{if(!x.id)return;const u=S.used[x.id]??=[];if(!u.includes(x.f)){u.push(x.f);save()}};
   const cov=d=>d.cover==='sa'?'flags/sa.svg':`img/${d.cover}.webp`;
   let played=[];
@@ -141,13 +151,13 @@ async race(){
     const cat=await live(`<div class="c"><p class="note">الجولة ${r+1}: ${esc(pl(0,r))} ضد ${esc(pl(1,r))}</p><h2>اختاروا الفئة</h2><div class="cats">${cats.map(([d,i])=>`<button class="tile" data-v="${i}"><img src="${cov(d)}" alt=""><span>${d.n}</span></button>`).join('')}<button class="tile rnd" data-v="own" ${own.length?'':'disabled'}><span id="ow">صوركم (${own.length})</span></button></div><label class="note">تبون لاعبين أو شعارات؟ ارفعوا صوركم، واسم كل ملف هو الجواب<input id="pics" type="file" accept="image/*" multiple></label></div>`,null,(v,d)=>d(v),()=>{$('#pics').onchange=e=>{own=[...e.target.files].map(f=>({img:URL.createObjectURL(f),a:f.name.replace(/\.[^.]+$/,'')}));$('[data-v=own]').disabled=!own.length;$('#ow').textContent=`صوركم (${own.length})`}});
     if(cat!=='own')played.push(+cat);
     const fresh=()=>cat==='own'?shuf(own):mk(DECKS[cat]);
-    let deck=fresh(),left=[40,40],t=r%2,prev='';
-    const next=()=>{if(!deck.length)deck=fresh();const x=deck.pop();x.m=x.img?load(x.img):null;return x};
-    let queue=[next(),next(),next()];
+    wikiBad=0;let deck=fresh(),left=[40,40],t=r%2,prev='';
+    const next=()=>{if(wikiBad>3&&deck.some(x=>x.w))deck=deck.filter(x=>!x.w);if(!deck.length)deck=fresh();const x=deck.pop();if(x.w){if(!WU[x.w])wikiAsk([x,...deck.slice(-45)].filter(z=>z.w).map(z=>z.w));x.m=wikiLoad(x.w)}else x.m=x.img?load(x.img):null;return x};
+    let queue=[next(),next(),next(),next(),next()];
     await all(`<p class="note">${cat==='own'?'صوركم':DECKS[cat].n}</p><h2>${esc(pl(t,r))} يبدأ</h2><p class="note">${esc(pl(1-t,r))}، خلك جاهز</p>`,t,'ابدأ');
     for(;;){
       const x=queue.shift();queue.push(next());const m=await x.m;
-      if(x.img&&!m)continue;seen(x);
+      if((x.img||x.w)&&!m)continue;seen(x);
       const side=i=>`<div class="pl ${i===t?'on':''}"><canvas class="av" data-g="${i}-${r%cnt(i)}-0"></canvas><b>${esc(pl(i,r))}</b>${i===t?CLK:`<s>${Math.ceil(left[i])}</s>`}</div>`;
       const v=await live(`<div class="c" style="gap:14px"><div class="duel">${side(0)}<div class="frame" id="pc">${m?'<canvas role="img" aria-label="خمن الصورة"></canvas>':`<p class="pix ${x.q.length>22?'l3':x.q.length>11?'l2':''}" ${x.ltr?'dir="ltr"':''}>${esc(x.q)}</p>`}</div>${side(1)}</div><div class="row"><button class="main" data-v="ok" autofocus>صح</button><button data-v="pass">باس</button></div><p class="note">${prev?'اللي قبل: '+esc(prev):''}</p></div>`,t,(v,d)=>{stage.querySelectorAll('[data-v]').forEach(b=>b.disabled=true);$('#clk').disabled=true;if(T)T.run=true;if(v==='ok'){left[t]=T.left;snd('ok');$('#pc').classList.add('hit');const b=$('#pc').getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,[TC[t],'#fff'],24);d(v)}else{snd('no');shout('باس','var(--shn)');$('#pc').insertAdjacentHTML('beforeend',`<div class="ansr">${esc(x.a)}</div>`);sleep(3000).then(()=>{if(T)left[t]=T.left;d(v)})}},d=>{tell(x.a);if(m)mosaic($('#pc canvas'),m);startT(left[t],()=>d('lose'),40)});
       prev=x.a;
@@ -310,7 +320,7 @@ function home(){
   $('#vs').innerHTML='';document.body.classList.remove('vs');World.set('hub');Music.set('calm');
   gen++;g=null;S.on=false;Net.cb=null;document.body.classList.remove('loc');const qr=Net.ok&&!solo||hosted();const w=[386,388,376,134,248,221,139,82,385,362,238,72,339,384,107,325,64,266,390,299,377,98,256,269,214,340,359,305,130,331,140,270,252,118,412,197];
   show(`<div class="wall" aria-hidden="true">${[0,1,2,3,4,5].map(c=>`<div>${w.slice(c*6,c*6+6).map(n=>`<img src="img/${n}.webp" alt="">`).join('')}</div>`).join('')}</div>
-  <div class="home"><h1>خبصة</h1><p class="note">11 لعبة وأكثر من ${Math.floor(bankSize()/100)*100} سؤال${bankUsed()?`، طلع لكم منها ${bankUsed()}`:''}</p>${qr?`<div class="setup">${hosted()?`<div class="seat hs"><b>المقدم معنا</b><div class="okk">متصل</div><small>يجهز الفرق من جواله</small></div>`:`<div class="seat hs"><b>باركود المقدم</b>${Net.qr('h')}<small>المقدم يصوره، ومن جواله يتحكم بكل شي</small></div>${roomNote()}<button class="alt" data-v="solo">بدون مقدم، جهزوها من هنا</button>`}</div>`:`<form class="set"><div class="vs">
+  <div class="home"><h1>خبصة</h1><p class="note">11 لعبة وأكثر من ${Math.floor(bankSize()/100)*100} سؤال${bankUsed()?`، طلع لكم منها ${bankUsed()}`:''}. <a href="credits.html" target="_blank" style="color:inherit">مصادر الصور</a></p>${qr?`<div class="setup">${hosted()?`<div class="seat hs"><b>المقدم معنا</b><div class="okk">متصل</div><small>يجهز الفرق من جواله</small></div>`:`<div class="seat hs"><b>باركود المقدم</b>${Net.qr('h')}<small>المقدم يصوره، ومن جواله يتحكم بكل شي</small></div>${roomNote()}<button class="alt" data-v="solo">بدون مقدم، جهزوها من هنا</button>`}</div>`:`<form class="set"><div class="vs">
   ${[0,1].map(t=>`<fieldset class="t${t}"><label>اسم الفريق<input id="n${t}" maxlength="16" value="${tn(t)}"></label><label>اللاعبين، بينهم فاصلة<input id="p${t}" maxlength="120" value="${esc(S.t[t].p)}"></label></fieldset>`).join('<b>ضد</b>')}</div>
   <p class="note">الفوز لأول فريق يوصل</p><div class="seg">${[2,3,4,5,6].map(n=>`<label><input type="radio" name="tg" id="tg${n}" value="${n}" ${n===S.target?'checked':''}><span>${n}</span></label>`).join('')}</div>
   <button data-v="go">ابدأ اللعب</button></form>`}<div class="row"><button class="sm" data-v="cr">حقوق الصور</button>${bankUsed()?'<button class="sm" data-v="rz">صفّر ذاكرة الأسئلة</button>':''}</div></div>`);

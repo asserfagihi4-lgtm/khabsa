@@ -73,3 +73,5 @@ Theme fonts (fonts/messiri-*, changa*-*, lalezar-*, alex*-*): El Messiri, Changa
 
 Country shapes (maps/*.svg): made from Natural Earth via world-atlas, public domain.
 Country areas and borders used to build questions in bank.js: mledoze/countries (world-countries), ODbL 1.0, https://github.com/mledoze/countries
+
+Wikimedia photos loaded while playing: see credits.html (each entry links to its page with author and licence)
