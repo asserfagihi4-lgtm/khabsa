@@ -49,7 +49,7 @@ function mosaic(cv,m){const k=/\.svg$/.test(m.src)?960/m.naturalWidth:Math.min(1
 /* شاشة تنتظر: fn(قيمة، إنهاء، الزر) */
 const live=(h,t,fn,init)=>new Promise(r=>{show(h,t);let over=false;const done=x=>{if(over)return;over=true;stopT();stage.onclick=null;keyFn=null;cur=null;r(x)};cur=v=>{snd('tap');fn(v,done,null)};stage.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled){snd('tap');fn(b.dataset.v,done,b)}};init?.(done)});
 /* ───── شاشة المقدم: الجوال يشوف نفس أزرار الشاشة + الجواب ───── */
-let cur=null,hx=null,sid=0,skey='',stimer=0;
+let cur=null,hx=null,sid=0,ack=0,sent=0,skey='',stimer=0;
 const tell=(ans,extra)=>{hx={ans,extra};snap()};
 const hosted=()=>!!Net.on.h;
 function snap(){clearTimeout(stimer);stimer=setTimeout(()=>{
@@ -58,8 +58,8 @@ function snap(){clearTimeout(stimer);stimer=setTimeout(()=>{
     b:loc||$('#cd').className||document.body.classList.contains('vs')?[]:[...stage.querySelectorAll('[data-v]')].filter(b=>!b.disabled&&!['own','cr','solo','rz'].includes(b.dataset.v)).slice(0,24).map(b=>[b.dataset.v,(b.getAttribute('aria-label')||tx(b)).slice(0,60),/\b(main|c0|c1)\b/.exec(b.className)?.[1]||'']),
     g:!!g,on:S.on,sc:[0,1].map(t=>[S.t[t].n,g?g[t]:S.t[t].w]),ck:!!T,run:!!T?.run,mu:!S.nomus,th};
   if(o.hs){o.t=S.t.map(x=>({n:x.n,p:x.p}));o.target=S.target}
-  const k=JSON.stringify(o);if(k!==skey){skey=k;sid++;Net.put('h',{...o,sid,left:T?Math.ceil(T.left):0})}},50)}
-function cmd(m){const v=m.v;if(!v)return;
+  const k=JSON.stringify(o);const fresh=k!==skey;if(fresh){skey=k;sid++}if(fresh||ack!==sent){sent=ack;Net.put('h',{...o,sid,ack,left:T?Math.ceil(T.left):0})}},50)}
+function cmd(m){const v=m.v;if(!v)return;ack=m.id;snap();
   if(v.setup){if(S.on)return;for(const t of[0,1]){S.t[t].n=String(v.setup.n?.[t]||'').trim().slice(0,16)||S.t[t].n;S.t[t].p=String(v.setup.p?.[t]||'').slice(0,120)}S.target=Math.min(6,Math.max(2,v.setup.target|0));return begin()}
   const c=String(v.c||'');
   if(/^S[01][+-]$/.test(c)){const t=+c[1],d=c[2]==='+'?1:-1;if(g)g[t]=Math.max(0,g[t]+d);else S.t[t].w=Math.max(0,S.t[t].w+d);save();snd('tap');bar();return snap()}
@@ -73,6 +73,7 @@ function cmd(m){const v=m.v;if(!v)return;
   [...stage.querySelectorAll('[data-v]')].find(b=>b.dataset.v===c&&!b.disabled)?.click()}
 new MutationObserver(l=>{if(l.some(m=>!m.target.closest?.('#clk')))snap()}).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','class']});
 Net.hostCb=m=>{if('up'in m){document.body.classList.toggle('hosted',m.up);skey='';if(!S.on)home();else if($('.lobs'))lobby();snap()}else cmd(m)};
+Net.byeCb=()=>{gen++;stopT();Music.on=false;Music.vol();document.body.classList.remove('lost');stage.innerHTML='<div class="c"><h2>اللعبة انفتحت في صفحة ثانية</h2><p class="note">عشان ما تتلخبط الجوالات، تشتغل من شاشة وحدة بس</p><button class="main" onclick="location.reload()">كمّلها هنا</button></div>'};
 const wait=(h,t)=>live(h,t,(v,d)=>d(v));
 const sleep=ms=>{const q=gen;return new Promise(r=>setTimeout(()=>q===gen&&r(),ms))};
 const setHot=v=>{if(document.body.classList.contains('hot')!==v)document.body.classList.toggle('hot',v);Music.hot=v};
@@ -371,7 +372,10 @@ async function phone(code,st){
   await new Promise(r=>setTimeout(r,7000));if(!cur)say('ما قدرنا نربط','تأكد إن الشاشة الرئيسية شغالة، وصور الباركود مرة ثانية')}
 async function hostPhone(code,key){
   document.body.classList.add('phone','hp');$('nav b').textContent='المقدم';let last=0,iv=0,left=0,run=false,m=null;
-  const send=v=>Net.reply(Date.now()*8+(Math.random()*8|0),v);
+  let lastSend=0,want=0,hold=false,late=null,html='';
+  const send=v=>{want=lastSend=Math.max(lastSend+1,Date.now()*8);const me=want;Net.reply(me,v);setTimeout(()=>{if(want===me)document.body.classList.add('lost')},3500)};
+  /* ما نعيد الرسم والإصبع على الزر، عشان ما تضيع الضغطة */
+  addEventListener('pointerdown',()=>{hold=true},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{hold=false;if(late){const x=late;late=null;box(x)}},90),true);
   show('<div class="c"><h2>لحظة…</h2><p class="note">نربط جوالك بالشاشة</p></div>');
   const draw=()=>{const c=$('#hc');if(c)c.textContent=Math.max(0,Math.ceil(left))};
   const setup=()=>`<div class="c"><h2>جهّز المباراة</h2><form class="set">${m.t.map((t,i)=>`<fieldset class="t${i}"><label>اسم الفريق<input id="n${i}" maxlength="16" value="${esc(t.n)}"></label><label>اللاعبين، بينهم فاصلة<input id="p${i}" maxlength="120" value="${esc(t.p)}"></label></fieldset>`).join('')}<p class="note">الفوز لأول فريق يوصل</p><div class="seg">${[2,3,4,5,6].map(n=>`<label><input type="radio" name="tg" id="tg${n}" value="${n}" ${n===m.target?'checked':''}><span>${n}</span></label>`).join('')}</div><button class="main" data-v="setup">ابدأ العرض</button></form><p class="note">شكل اللعبة</p>${picker()}</div>`;
@@ -384,11 +388,12 @@ async function hostPhone(code,key){
   <div class="hb ${m.b.length>6?'many':''}">${[...m.ex,...m.b.filter(b=>!(m.ex.length&&b[0]==='go'))].map(b=>`<button class="${b[2]||''}" data-v="b:${esc(b[0])}">${esc(b[1])}</button>`).join('')}</div>
   <div class="row"><button class="sm" data-v="M">${m.mu?'اكتم الموسيقى':'شغّل الموسيقى'}</button>${m.g?'<button class="sm" data-v="X">رجوع للوحة الألعاب</button>':''}</div>${picker()}</div>`;
   let arm=0;
-  const ok=await Net.join(code,'h',x=>{if(x?.kind!=='host'||x.id===last)return;last=x.id;const pm=m;m=x;left=x.left;run=x.run;const nt=x.th&&x.th!==th;if(nt)theme(x.th);if(x.hs&&pm?.hs&&$('form.set')&&JSON.stringify([pm.t,pm.target])===JSON.stringify([x.t,x.target])){$('.thp').outerHTML=picker();return}const hv=$('#ha')?.value;const sy=scrollY,was=!!$('.hpw');show(x.hs?setup():ctl());if(hv&&$('#ha'))$('#ha').value=hv;if(was&&x.on&&!x.ans)scrollTo(0,0);draw();arm=0;
+  const box=x=>{if(x?.kind!=='host'||x.id<=last)return;if(x.ack>=want){want=0;document.body.classList.remove('lost');$('.thp .wait')?.classList.remove('wait')}if(hold){late=x;return}last=x.id;const pm=m;m=x;left=x.left;run=x.run;const nt=x.th&&x.th!==th;if(nt)theme(x.th);if(x.hs&&pm?.hs&&$('form.set')&&JSON.stringify([pm.t,pm.target])===JSON.stringify([x.t,x.target])){$('.thp').outerHTML=picker();return}const hv=$('#ha')?.value;const sy=scrollY,was=!!$('.hpw');const nh=x.hs?setup():ctl();if(nh===html&&$('#stage').firstChild&&!$('#stage [data-v]:disabled')){draw();return}html=nh;show(nh);if(hv&&$('#ha'))$('#ha').value=hv;if(was&&x.on&&!x.ans)scrollTo(0,0);draw();arm=0;
     stage.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;try{navigator.vibrate?.(20)}catch{}
       if(v==='setup')return send({setup:{n:[$('#n0').value,$('#n1').value],p:[$('#p0').value,$('#p1').value],target:+$('[name=tg]:checked').value}});
       if(v==='X'&&!arm){arm=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}
-      if(v.startsWith('b:')){send({c:v.slice(2),sid:m.sid,a:$('#ha')?.value});if(/^b:[+-]\d*$/.test(v)===false)b.disabled=true}else send({c:v})}},key);
+      if(v.startsWith('b:')){send({c:v.slice(2),sid:m.sid,a:$('#ha')?.value});if(/^b:[+-]\d*$/.test(v)===false)b.disabled=true}else{if(v[0]==='Y')b.classList.add('wait');send({c:v})}}};
+  const ok=await Net.join(code,'h',box,key);
   iv=setInterval(()=>{if(m?.ck&&run){left-=.25;draw()}},250);
   await sleep(7000);if(!m)show('<div class="c"><h2>ما قدرنا نربط</h2><p class="note">تأكد إن الشاشة الكبيرة شغالة، وصور الباركود مرة ثانية</p></div>')}
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');

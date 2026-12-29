@@ -13,19 +13,19 @@ http.createServer((q,s)=>{
     const own=()=>R&&R.key===g('k');
     if(u.pathname.endsWith('/s')){
       const id=g('id');if(id!=='host'&&!SEAT.test(id))return bad(400);
-      if(!R){if(id!=='host'||!g('k'))return bad(404);if(rooms.size>=MAX)return bad(503);rooms.set(c,R={key:g('k'),hk:g('hk'),box:{},subs:{},t:0})}
+      if(!R){if(id!=='host'||!g('k'))return bad(404);if(rooms.size>=MAX)return bad(503);rooms.set(c,R={key:g('k'),hk:g('hk'),box:{},subs:{},t:0,n:0,q:[]})}
       if(id==='host'&&!own()||id==='h'&&g('k')!==R.hk)return bad(403);
-      const L=R.subs[id]??=new Set();if(L.size>=5)return bad(429);
-      s.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','X-Accel-Buffering':'no'});s.write(': ok\n\n');L.add(s);R.t=Date.now();
+      const L=R.subs[id]??=new Set();if(id!=='host')while(L.size>=4){const o=L.values().next().value;L.delete(o);o.end()}
+      s.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','X-Accel-Buffering':'no'});s.write(': ok\n\n');s.inst=g('i');if(id==='host')for(const h of [...L]){if(h.inst!==s.inst)send(h,{bye:1});L.delete(h);h.end()}L.add(s);R.t=Date.now();
       const host=m=>{for(const h of R.subs.host||[])send(h,m)};
-      if(id==='host'){for(const k in R.subs)if(k!=='host'&&R.subs[k].size)send(s,{from:k,up:1})}else{if(R.box[id])send(s,R.box[id]);host({from:id,up:1})}
-      const ka=setInterval(()=>s.write(': \n\n'),20000);
-      q.on('close',()=>{clearInterval(ka);L.delete(s);if(id!=='host'&&!L.size)host({from:id,up:0})});return}
+      if(id==='host'){send(s,{peers:Object.keys(R.subs).filter(k=>k!=='host'&&R.subs[k].size)});const l=+g('l');if(l)for(const m of R.q)if(m.n>l&&Date.now()-m.n<3e4)send(s,m)}else{if(R.box[id])send(s,R.box[id]);host({from:id,up:1})}
+      const ka=setInterval(()=>send(s,{hb:1}),8000);
+      q.on('close',()=>{clearInterval(ka);L.delete(s);if(id!=='host')setTimeout(()=>{if(!L.size)host({from:id,up:0})},3000)});return}
     if(u.pathname.endsWith('/m')&&q.method==='POST'){
       if(!R)return bad(404);const to=g('to'),from=g('from');
       if(to==='host'?!SEAT.test(from)||from==='h'&&g('k')!==R.hk:!own()||!SEAT.test(to))return bad(403);
       let b='';q.on('data',d=>{b+=d;if(b.length>8192)q.destroy()});
-      q.on('end',()=>{let m;try{m=JSON.parse(b)}catch{return bad(400)}R.t=Date.now();if(to==='host')for(const h of R.subs.host||[])send(h,{from,id:m.id,v:m.v});else{R.box[to]=m;for(const h of R.subs[to]||[])send(h,m)}s.writeHead(204);s.end()});return}
+      q.on('end',()=>{let m;try{m=JSON.parse(b)}catch{return bad(400)}R.t=Date.now();if(to==='host'){if(!R.q.some(x=>x.from===from&&x.id===m.id)){R.n=Math.max(R.n+1,Date.now());const x={n:R.n,from,id:m.id,v:m.v};R.q.push(x);if(R.q.length>60)R.q.shift();for(const h of R.subs.host||[])send(h,x)}}else if(!R.box[to]||!(m.id<R.box[to].id)){R.box[to]=m;for(const h of R.subs[to]||[])send(h,m)}s.writeHead(204);s.end()});return}
     return bad(404)}
   let p;try{p=path.normalize(path.join(ROOT,decodeURIComponent(u.pathname)))}catch{return bad(400)}
   if(p!==ROOT&&!p.startsWith(ROOT+path.sep))return bad(403);if(u.pathname.endsWith('/'))p=path.join(p,'index.html');

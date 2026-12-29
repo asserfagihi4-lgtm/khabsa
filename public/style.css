@@ -222,3 +222,6 @@ nav .ask{background:var(--y);color:var(--k);animation:blink .5s steps(2) infinit
 
 .frame .pix.l2{font-size:clamp(34px,5.6vw,70px)}.frame .pix.l3{font-size:clamp(26px,4vw,50px)}.frame .pix{text-align:center;text-wrap:balance}
 @media(min-width:1000px){.cats{--cn:8}.cats .tile{height:clamp(104px,calc((100dvh - 372px)/3),230px)}.board .tile span{font-size:clamp(17px,1.75vw,28px)}.cats .tile span{font-size:clamp(13px,1.2vw,19px)!important}#stage:has(.cats){width:min(1400px,100%)}}
+
+#lost{display:none;position:fixed;z-index:20;top:10px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:30px;background:#c8102e;color:#fff;font:700 15px var(--fb);white-space:nowrap;box-shadow:0 4px 14px #0006}.lost #lost{display:block}
+.thp button.wait{animation:blink .5s infinite}
