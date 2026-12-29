@@ -55,3 +55,16 @@ Wikimedia Commons photos (img/, named files). Resized and cropped for the game; 
 - Rotarydial.JPG | R Sull / Dhscommtech | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Rotarydial.JPG
 - Yo-Yo-Plastic-Toy-Green.jpg | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Yo-Yo-Plastic-Toy-Green.jpg
 - A tough gang of Spinning Tops (cropped).jpg | Davidturnswood | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:A_tough_gang_of_Spinning_Tops_(cropped).jpg
+
+Game covers (img/cv-*.webp), Wikimedia Commons, cropped and resized (cv-num: wall extended at both sides):
+- Dubai Camel Race.jpg | Tmsprophoto.photography | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dubai_Camel_Race.jpg
+- Pile of Euro Notes (5856649637).jpg | Images Money | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pile_of_Euro_Notes_(5856649637).jpg
+- Wooden gavel 20170417.jpg | Santeri Viinamäki | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wooden_gavel_20170417.jpg
+- Safe lock on door.jpg | Georges Grondin | Public domain | https://commons.wikimedia.org/wiki/File:Safe_lock_on_door.jpg
+- Pablo Zibes Pantomime.jpg | Otto-muell | CC BY-SA 3.0 DE | https://commons.wikimedia.org/wiki/File:Pablo_Zibes_Pantomime.jpg
+- Puzzle black-white missing.jpg | Willi Heidelbach | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Puzzle_black-white_missing.jpg
+- Tin Can phones TMW.agr.jpg | ArnoldReinhold | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tin_Can_phones_TMW.agr.jpg
+- Stacks of Coins.jpg | Kevin Schneider | CC0 | https://commons.wikimedia.org/wiki/File:Stacks_of_Coins.jpg
+- Elevator Call Button.jpg | Dieselducy | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Elevator_Call_Button.jpg
+- Telling Secrets (Unsplash).jpg | Ben White | CC0 | https://commons.wikimedia.org/wiki/File:Telling_Secrets_(Unsplash).jpg
+- Slackline highline Tisa CZE.jpg | Stefan Junghannss | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Slackline_highline_Tisa_CZE.jpg
