@@ -1,0 +1,34 @@
+// خادم خبصة: يعرض الموقع ويوصل الجوالات بالشاشة. بدون أي مكتبات. التشغيل: node server.js
+const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
+const ROOT=path.join(__dirname,'public'),PORT=process.env.PORT||3000,MAX=2000,rooms=new Map();
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8'};
+const SEAT=/^([01]-\d{1,2}|h)$/,send=(r,m)=>r.write('data: '+JSON.stringify(m)+'\n\n');
+http.createServer((q,s)=>{
+  const u=new URL(q.url,'http://x'),g=k=>u.searchParams.get(k)||'';
+  const bad=c=>{s.writeHead(c);s.end()};
+  if(u.pathname.endsWith('/api/ping')){s.writeHead(200,{'Cache-Control':'no-store'});return s.end('khabsa')}
+  if(u.pathname.includes('/api/')){
+    const c=g('c');if(!/^[a-z0-9]{6}$/.test(c))return bad(400);
+    let R=rooms.get(c);
+    const own=()=>R&&R.key===g('k');
+    if(u.pathname.endsWith('/s')){
+      const id=g('id');if(id!=='host'&&!SEAT.test(id))return bad(400);
+      if(!R){if(id!=='host'||!g('k'))return bad(404);if(rooms.size>=MAX)return bad(503);rooms.set(c,R={key:g('k'),hk:g('hk'),box:{},subs:{},t:0})}
+      if(id==='host'&&!own()||id==='h'&&g('k')!==R.hk)return bad(403);
+      const L=R.subs[id]??=new Set();if(L.size>=5)return bad(429);
+      s.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','X-Accel-Buffering':'no'});s.write(': ok\n\n');L.add(s);R.t=Date.now();
+      const host=m=>{for(const h of R.subs.host||[])send(h,m)};
+      if(id==='host'){for(const k in R.subs)if(k!=='host'&&R.subs[k].size)send(s,{from:k,up:1})}else{if(R.box[id])send(s,R.box[id]);host({from:id,up:1})}
+      const ka=setInterval(()=>s.write(': \n\n'),20000);
+      q.on('close',()=>{clearInterval(ka);L.delete(s);if(id!=='host'&&!L.size)host({from:id,up:0})});return}
+    if(u.pathname.endsWith('/m')&&q.method==='POST'){
+      if(!R)return bad(404);const to=g('to'),from=g('from');
+      if(to==='host'?!SEAT.test(from)||from==='h'&&g('k')!==R.hk:!own()||!SEAT.test(to))return bad(403);
+      let b='';q.on('data',d=>{b+=d;if(b.length>8192)q.destroy()});
+      q.on('end',()=>{let m;try{m=JSON.parse(b)}catch{return bad(400)}R.t=Date.now();if(to==='host')for(const h of R.subs.host||[])send(h,{from,id:m.id,v:m.v});else{R.box[to]=m;for(const h of R.subs[to]||[])send(h,m)}s.writeHead(204);s.end()});return}
+    return bad(404)}
+  let p;try{p=path.normalize(path.join(ROOT,decodeURIComponent(u.pathname)))}catch{return bad(400)}
+  if(p!==ROOT&&!p.startsWith(ROOT+path.sep))return bad(403);if(u.pathname.endsWith('/'))p=path.join(p,'index.html');
+  fs.readFile(p,(e,d)=>{if(e)return bad(404);s.writeHead(200,{'Content-Type':MIME[p.split('.').pop()]||'application/octet-stream','Cache-Control':/\.(webp|svg|woff2)$/.test(p)?'public,max-age=604800':'no-cache'});s.end(d)});
+}).listen(PORT,()=>{console.log('شغال على http://localhost:'+PORT);for(const a of Object.values(os.networkInterfaces()).flat())if(a.family==='IPv4'&&!a.internal)console.log('للجوالات على نفس الواي فاي: http://'+a.address+':'+PORT)});
+setInterval(()=>{for(const[c,R]of rooms)if(Date.now()-R.t>3*36e5&&!Object.values(R.subs).some(x=>x.size))rooms.delete(c)},6e5).unref();
