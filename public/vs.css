@@ -37,3 +37,23 @@ html[data-th] #vs{background:#07070c;direction:rtl}
 .mj .vn.t0:has(small){--cap:19;height:37vh;padding-top:3vh}.mj .vn.t1:has(small){--cap:19;height:39vh}.mj .vn small{background:#0005;margin-top:.5em}
 @media(max-aspect-ratio:1/1){.mj .vn.t0,.mj .vn.t1{--cap:20!important;width:84vw}.mj .vn.t0{height:38vh}.mj .vn.t1{height:40vh}.vr{height:11vh;margin-top:-5.5vh}.vr b{font-size:9vh}.vr span{font-size:6vh}}
 .mj .vn:has(small) b{line-height:1.25}.lite .clash .vl{animation:vl .55s both!important}
+/* الاسم بدل الشخصيات: سباق الصور والتتويج والباركود */
+.nb{display:block;max-width:100%;font:900 calc(var(--nc,4vw)*var(--s,1))/1.15 var(--fd);white-space:nowrap;color:#fff}.nb span{display:inline-block;transform:skewX(-7deg);text-shadow:0 .05em 0 #0008,0 .14em .16em #0005}
+[data-th=majlis] .nb{font-family:Rakkas,var(--fd);font-weight:400;color:#fff3d8}[data-th=majlis] .nb span{transform:none;text-shadow:0 .035em 0 #0004}
+html[data-th] .pl{background:repeating-conic-gradient(from 0deg at 50% 38%,#ffffff12 0 6deg,#0000 6.4deg 18deg),radial-gradient(circle at 50% 38%,#ffffff24,#0000 45%,#0006 130%),var(--pb,var(--o))!important;color:#fff;align-content:center;justify-items:center;text-align:center}html[data-th] .pl.t1{--pb:var(--c)}
+html[data-th=majlis] .pl{--pb:#c8351f}html[data-th=majlis] .pl.t1{--pb:#0b7549}
+html[data-th] .pl:not(.on){opacity:.55}html[data-th] .pl.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--tc)}
+.pl{--nc:min(7vw,60px)}html.tv .pl .nb{--nc:calc(var(--u)*6);font-size:calc(var(--nc)*var(--s,1))}html.tv .pl{min-height:calc(var(--u)*24);gap:calc(var(--u)*1.6)}
+html[data-th] .pl s{color:#fff}
+.fbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(#ffffff14 0 3deg,#0000 3.2deg 9deg),radial-gradient(circle at 50% 45%,#ffffff2e,#0000 34%,#0009 100%),var(--o)}.f1 .fbg{background-color:var(--c)}
+[data-th=majlis] .f0 .fbg{background-color:#d92c20}[data-th=majlis] .f1 .fbg{background-color:#0b7549}
+.f2 .fbg{background:repeating-conic-gradient(#ffffff14 0 3deg,#0000 3.2deg 9deg),linear-gradient(98deg,var(--c) 50%,var(--o) 50.1%)}
+html .fin .fbg{animation:fbg .6s both}@keyframes fbg{from{opacity:0}}
+.fw{display:grid;justify-items:center;align-content:center;width:100%;min-width:0;--nc:min(20vw,18vh)}html.tv .fw{--nc:calc(27vh*var(--fk,1))}html[data-th] .fw .note{color:#fff;background:none;font-size:clamp(18px,2.4vw,46px);font-weight:700;opacity:.92}.f2 .fw{--nc:20vh}
+.fw .cup{display:block;width:clamp(64px,calc(13vh*var(--fk,1)),180px)}.fw small{margin-top:.5em;padding:.2em 1em .3em;border-radius:99px;background:#0006;color:#fff;font:700 clamp(16px,1.9vw,38px)/1.5 var(--fb);max-width:100%}
+html .fw .nb{animation:wn .7s .1s cubic-bezier(.3,1.4,.5,1) both!important}@keyframes wn{from{transform:scale(.3);opacity:0}}
+.vx .fin{grid-template-rows:1fr auto}html .fin .fb{grid-row:2}
+.tk{display:block;width:44%;aspect-ratio:1;margin:auto;border-radius:50%;background:#1f9d57 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/70% no-repeat}.tk.w{background:none;border:.16em solid #ffffff40;border-top-color:#fff;animation:tkw 1s linear infinite!important;animation-timing-function:linear!important}@keyframes tkw{to{transform:rotate(360deg)}}
+.okk:has(.tk){align-content:center;gap:.35em}.okk.wt{animation:none}
+@media(max-width:760px){.pl .nb{--nc:34px}}
+html.tv .fin{min-height:0!important;align-content:center;gap:calc(var(--v)*2)}[data-th=studio] .fb .pix{color:#0a1440}
