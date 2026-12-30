@@ -1,0 +1,39 @@
+/* شاشة "ضد": البرق لكل الثيمات، والشريط الخطّي لثيم المجلس */
+html[data-th] #vs{background:#07070c;direction:rtl}
+.vh{position:absolute;inset:0;will-change:transform;animation:vhr .5s cubic-bezier(.2,.8,.25,1) both}.vh.t1{animation-name:vhl}
+@keyframes vhr{from{transform:translateX(100%)}}@keyframes vhl{from{transform:translateX(-100%)}}@keyframes vht{from{transform:translateY(-100%)}}@keyframes vhb{from{transform:translateY(100%)}}
+.vn{position:absolute;display:grid;place-items:center;align-content:center;color:#fff;text-align:center;will-change:transform;animation:vnr .5s .22s cubic-bezier(.2,.8,.25,1) both}.vn.t1{animation-name:vnl}
+.vn b{display:grid;font:900 100px/1.12 var(--fd);white-space:nowrap}.vn span{display:block;width:max-content;margin:auto}
+.vn small{font:700 calc(var(--v,1vw)*1.9)/1.5 var(--fb);max-width:100%;margin-top:.6em;padding:.2em 1em .3em;border-radius:99px;background:#0007}
+@keyframes vnr{from{transform:translateX(90vw)}}@keyframes vnl{from{transform:translateX(-90vw)}}
+.clash .vn.t0{animation:jr .55s both!important}.clash .vn.t1{animation:jl .55s both!important}@keyframes jr{0%{transform:translateX(-2.5vw)}35%{transform:translateX(1.6vw)}100%{transform:none}}@keyframes jl{0%{transform:translateX(2.5vw)}35%{transform:translateX(-1.6vw)}100%{transform:none}}
+#vs .fl{z-index:4;pointer-events:none}
+/* البرق */
+.bz2 .vh.t0{background:repeating-conic-gradient(#ffffff14 0 3deg,#0000 3.2deg 9deg),radial-gradient(circle at 78% 50%,#ffffff24,#0000 30%,#0009 92%),var(--o);clip-path:polygon(56.8% 0,100% 0,100% 100%,43.2% 100%)}
+.bz2 .vh.t1{background:repeating-conic-gradient(#ffffff14 0 3deg,#0000 3.2deg 9deg),radial-gradient(circle at 22% 50%,#ffffff24,#0000 30%,#0009 92%),var(--c)}
+.vk,.vl{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:transform,opacity}
+.clash :is(.vk,.vl){opacity:1}.clash .vk{animation:vk 1s both}@keyframes vk{from{transform:scale(.15);opacity:0}}
+.clash .vl{animation:vl .55s both,vl2 1.5s .7s infinite}@keyframes vl{0%{opacity:0}8%{opacity:1}22%{opacity:.15}34%{opacity:1}50%{opacity:.4}62%,100%{opacity:1}}@keyframes vl2{0%,60%,100%{opacity:1}64%{opacity:.55}70%{opacity:1}74%{opacity:.7}}
+.bz2 .vn{--cap:29;top:0;bottom:0;width:37vw}.bz2 .vn.t0{right:3.5vw}.bz2 .vn.t1{left:3.5vw}
+.bz2 .vn b{transform:skewX(-7deg);text-shadow:0 .05em 0 #0008,0 .14em .16em #0006}
+.vb{position:absolute;inset:0;display:grid;place-items:center;opacity:0;will-change:opacity;z-index:2}.clash .vb{opacity:1}
+.vb b{--z:min(15.5vw,27vh);width:var(--z);height:var(--z);display:grid;place-items:center;border-radius:50%;font:900 calc(var(--z)*.58)/1 var(--fd);padding-bottom:.18em;color:#ffd257;background:radial-gradient(circle at 40% 30%,#2a2f4a,#06070f 70%);box-shadow:0 0 0 calc(var(--z)*.022) #fff,0 0 calc(var(--z)*.32) calc(var(--z)*.06) #ffffff90}
+.clash .vb b{animation:vb .5s both!important}@keyframes vb{0%{transform:scale(2.6);opacity:0}45%{transform:scale(.9);opacity:1}100%{transform:none}}
+[data-th=pixel] .vb b{padding-bottom:0}
+/* المجلس: خط عربي وشريط */
+.mj .vh.t0{bottom:50%;background:#d92c20;animation-name:vht}.mj .vh.t1{top:50%;background:#0b7549;animation-name:vhb}.mj .vh{overflow:hidden}
+.mj .vh i{position:absolute;font:400 52vh/1 Rakkas,var(--fd);color:#ffffff14;white-space:nowrap;top:-4vh}.mj .vh.t0 i{left:-3vw}.mj .vh.t1 i{right:-4vw}
+.mj .vn{--cap:35;width:62vw;color:#fff3d8;justify-items:start}.mj .vn.t0{right:7vw;top:0;height:44vh}.mj .vn.t1{left:6vw;bottom:0;height:42vh;justify-items:end}
+.mj .vn b{font:400 100px/1.05 Rakkas,var(--fd);text-shadow:0 .035em 0 #0004}.mj .vn.t0 span{margin-inline:0 auto}.mj .vn.t1 span{margin-inline:auto 0}
+.mj .vn:has(small) b{line-height:.95}.mj .vn small{margin-top:.3em}
+.vr{position:absolute;left:-6vw;right:-6vw;top:50%;height:14.5vh;margin-top:-7.25vh;transform:rotate(-4deg);background:#14100c;border-block:.9vh solid #ffc93c;overflow:hidden;display:grid;place-items:center}
+.vr p{position:absolute;inset:0 -30vw;display:flex;align-items:center;justify-content:center;gap:4vw;margin:0;animation:vr 9s linear infinite!important;animation-timing-function:linear!important;will-change:transform}@keyframes vr{from{transform:translateX(-12vw)}to{transform:translateX(12vw)}}
+.vr span{flex:none;font:400 9vh/1.1 Rakkas,var(--fd);color:#ffc93c4d;padding-bottom:.18em}
+.vr b{position:relative;font:400 12.5vh/1 Rakkas,var(--fd);color:#ffc93c;padding:0 5vw .2em;background:linear-gradient(90deg,#14100c00,#14100c 22% 78%,#14100c00);visibility:hidden}.clash .vr b{visibility:visible;animation:vb .5s both!important}
+/* الجوال الطولي */
+@media(max-aspect-ratio:1/1){.bz2 .vh.t0{clip-path:polygon(0 0,100% 0,100% 43%,0 57%)}.vl{inset:auto;top:50%;left:50%;width:100vh;height:100vw;margin:-50vw 0 0 -50vh;transform:rotate(90deg)}
+.bz2 .vn{--cap:18;width:86vw;height:40vh;bottom:auto}.bz2 .vn.t0{right:7vw}.bz2 .vn.t1{left:7vw;top:60vh}.vb b{--z:30vw}.vn small{font-size:16px}.mj .vn{--cap:22;width:84vw}}
+[data-th=cinema] .vb b{font-size:calc(var(--z)*.45)}
+.mj .vn.t0:has(small){--cap:19;height:37vh;padding-top:3vh}.mj .vn.t1:has(small){--cap:19;height:39vh}.mj .vn small{background:#0005;margin-top:.5em}
+@media(max-aspect-ratio:1/1){.mj .vn.t0,.mj .vn.t1{--cap:20!important;width:84vw}.mj .vn.t0{height:38vh}.mj .vn.t1{height:40vh}.vr{height:11vh;margin-top:-5.5vh}.vr b{font-size:9vh}.vr span{font-size:6vh}}
+.mj .vn:has(small) b{line-height:1.25}.lite .clash .vl{animation:vl .55s both!important}

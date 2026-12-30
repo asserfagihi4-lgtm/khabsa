@@ -56,7 +56,7 @@ const TH={majlis:['مجلس','#c5572c','#2f6f63','linear-gradient(135deg,#7c1f24
 const PAL={majlis:['#c5572c','#e2a93b','#7c1f24','#2f6f63','#f7ecd8'],studio:['#ffd257','#fff','#ff4b3e','#1fc47c','#5b8bff'],stickers:['#ff3d2e','#2445d8','#fff','#0a7d5a','#ff8bc0'],cinema:['#fff','#ff6a2b','#34c7e8','#c9c9ce']};
 let th='pixel';
 /* التلفزيون: مقاسات كبيرة، وأي محتوى يزيد عن الشاشة يصغر لين يدخل */
-const noTouch=!(navigator.maxTouchPoints>0),tvOn=()=>{const v=!isPhone&&innerWidth>=(TVUA||noTouch?761:900)&&innerWidth/innerHeight>1.3;document.documentElement.classList.toggle('tv',v);fit()};
+const noTouch=!(navigator.maxTouchPoints>0),tvOn=()=>{vsFit();const v=!isPhone&&innerWidth>=(TVUA||noTouch?761:900)&&innerWidth/innerHeight>1.3;document.documentElement.classList.toggle('tv',v);fit()};
 let fitR=0;const fitNow=()=>{const b=document.body,big=()=>stage.scrollHeight-stage.clientHeight>innerHeight*.012||stage.scrollWidth-stage.clientWidth>innerWidth*.012;stage.style.removeProperty('--fk');b.classList.remove('ovf');if(!document.documentElement.classList.contains('tv'))return;let k=1;while(k>.55&&big()){k-=.05;stage.style.setProperty('--fk',k.toFixed(2))}if(big())b.classList.add('ovf')};
 const fit=()=>{cancelAnimationFrame(fitR);fitR=requestAnimationFrame(fitNow)};
 function theme(n,quiet){if(!TH[n])n='majlis';if(n===th&&!quiet)return;th=n;const d=document.documentElement;d.dataset.th=n;d.className=(n==='pixel'?'':'vx')+(lite?' lite':'')+(OLDS?' nps':'');tvOn();TC[0]=TH[n][1];TC[1]=TH[n][2];World.theme(n);Music.wave={majlis:'triangle',studio:'sawtooth',stickers:'triangle',cinema:'sine'}[n]||'square';$('#thb').textContent='الشكل: '+TH[n][0];if(!quiet)dissolve()}
@@ -430,10 +430,23 @@ const begin=()=>{S.done={};S.t[0].w=S.t[1].w=0;S.on=true;vsDone=false;streak=[0,
 /* دخلة الفرق */
 async function enter(){
   if(vsDone||Object.keys(S.done).length)return hub();vsDone=true;gen++;Net.cb=null;
-  const side=t=>`<div class="vsd t${t}"><div class="vsn" style="--n:${Math.max(7,S.t[t].n.length)}">${tn(t)}</div><div class="vsg">${Array.from({length:Math.min(4,cnt(t))},(_,i)=>`<canvas class="av" data-g="${t}-${i}-0"></canvas>`).join('')}</div><div class="vsp">${Array.from({length:Math.min(4,cnt(t))},(_,i)=>esc(pl(t,i))).join(' · ')}</div></div>`;
-  document.body.classList.add('vs');show('');Music.set('fast');const o=$('#vs');o.innerHTML=side(0)+side(1)+'<div class="vsx"><span>ضد</span></div><i class="fl"></i>';World.avatars();snap();
-  await sleep(150);snd('cnt');await sleep(650);snd('hit');o.classList.add('clash');burst(innerWidth/2,innerHeight/2,['#fff','#ffd83d','#ff7a1a','#19d3f3'],90);document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
-  await sleep(500);snd('hit');await sleep(1500);shout('استعدوا!',undefined,1);snd('go');await sleep(900);o.classList.remove('clash');o.innerHTML='';document.body.classList.remove('vs');hub()}
+  const mj=th==='majlis',L=t=>{const n=S.t[t].n.trim(),w=n.split(/\s+/);if(w.length<2||n.length<9||mj)return[n];let b=null;for(let i=1;i<w.length;i++){const a=[w.slice(0,i).join(' '),w.slice(i).join(' ')],m=Math.max(a[0].length,a[1].length);if(!b||m<b[2])b=[...a,m]}return b.slice(0,2)};
+  const nm=t=>`<div class="vn t${t}"><b>${L(t).map(x=>`<span>${esc(x)}</span>`).join('')}</b>${S.duo?'':`<small>${Array.from({length:Math.min(5,cnt(t))},(_,i)=>esc(pl(t,i))).join('، ')}</small>`}</div>`;
+  const o=$('#vs');o.innerHTML=`<div class="vh t1">${mj?`<i>${tn(1)}</i>`:''}</div><div class="vh t0">${mj?`<i>${tn(0)}</i>`:''}</div>${mj?`<div class="vr"><p>${'<span>ضد</span>'.repeat(26)}</p><b>ضد</b></div>`:bolt()}${nm(0)}${nm(1)}${mj?'':'<div class="vb"><b>ضد</b></div>'}<i class="fl"></i>`;o.className=mj?'mj':'bz2';
+  show('');Music.set('fast');await Promise.race([document.fonts?.load?.(mj?'100px Rakkas':`800 100px ${getComputedStyle(document.documentElement).getPropertyValue('--fd')||'sans-serif'}`,'ضد').catch(()=>{}),sleep(500)]);
+  document.body.classList.add('vs');vsFit();snap();
+  await sleep(150);snd('cnt');await sleep(600);snd('hit');o.classList.add('clash');burst(innerWidth/2,innerHeight/2,['#fff','#ffd83d','#ff7a1a','#19d3f3'],90);document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
+  await sleep(2600);snd('go');await sleep(250);o.className='';o.innerHTML='';document.body.classList.remove('vs');hub()}
+/* الاسم ياخذ أكبر حجم يدخل مكانه */
+function vsFit(){if(!document.body.classList.contains('vs'))return;document.querySelectorAll('#vs .vn b').forEach(b=>{const p=b.parentNode,W=p.clientWidth;b.style.fontSize='100px';const w=Math.max(...[...b.children].map(x=>x.offsetWidth)),cap=parseFloat(getComputedStyle(p).getPropertyValue('--cap'))/100*innerHeight/(b.children.length>1?1.55:1);b.style.fontSize=Math.min(W/w*100,cap)+'px'})}
+/* البرق: خطوط شفافة فوق بعض بدل التمويه، عشان يكون خفيف على التلفزيون */
+function bolt(){const R=Math.random,n=15,m=[];for(let i=0;i<=n;i++){const t=i/n;m.push([1090-260*t+(i%2?1:-1)*58*(.35+R()*.65)*(i&&i<n?1:0),1080*t])}
+  const P=(p,l)=>{const d='M'+p.map(a=>a.map(Math.round).join(' ')).join('L');return l.map(([w,o,c])=>`<path d="${d}" stroke-width="${w}" opacity="${o}" stroke="${c||'#ffe9a8'}"/>`).join('')};
+  let h='';for(const[i,s]of[[3,-1],[5,1],[8,-1],[10,1],[12,-1]]){let[x,y]=m[i];const q=[[x,y]];for(let k=0;k<6;k++){x+=s*(26+R()*46);y+=(R()-.25)*60;q.push([x,y])}h+=P(q,[[20,.14],[11,.3],[4,1,'#fff']])}
+  h+=P(m,[[96,.07],[68,.1],[44,.16],[26,.4],[12,1,'#fff']]);
+  let k='';for(let i=0;i<110;i++){const a=R()*6.283,d=170+R()**.7*860,l=8+R()*36,x=960+Math.cos(a)*d,y=540+Math.sin(a)*d*.62;k+=`M${x|0} ${y|0}l${(Math.cos(a)*l).toFixed(1)} ${(Math.sin(a)*l*.62).toFixed(1)}`}
+  const I=(c,b)=>`<img class="${c}" alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="none" fill="none" stroke-linejoin="round">${b}</svg>`)}">`;
+  return I('vk',`<path d="${k}" stroke="#fff3cf" stroke-width="3" opacity=".7"/>`)+I('vl',h)}
 let solo=false;
 function credits(){show(`<div class="c"><h2>حقوق الصور</h2><p class="note">باقي الصور من Unsplash برخصة CC0. الصور هذي من ويكيميديا كومنز، مقصوصة ومصغرة</p><div class="card crd" dir="ltr">${CREDITS.map(([a,u,l,t])=>`<p><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(t)}</a><br>${esc(u)}, ${esc(l)}</p>`).join('')}</div><button class="main" data-v="b">رجوع</button></div>`);stage.onclick=e=>{if(e.target.dataset.v)home()}}
 function home(){

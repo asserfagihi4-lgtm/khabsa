@@ -178,15 +178,7 @@ html.tv .frame,html.tv .pl{--r2:calc(var(--v)*1.75);--rd:calc(var(--v)*1.4)}
 @supports(transition-timing-function:linear(0,1)){html[data-th]{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}}
 /* الصفحة ما تتمدد أبد أعرض من التلفزيون */
 html.tv{overflow:hidden}html.tv body.ovf{height:100vh;overflow:hidden auto}
-/* شاشة "ضد": كل المقاسات من الشاشة نفسها، والاسم الطويل يصغر */
 body.vs>:is(#stage,#hud,nav){visibility:hidden}
-.vsd,.vsx span{will-change:transform}.vsd{overflow:hidden}
-html.tv .vsd{gap:calc(var(--v)*1.4)}html.tv .vsd>*{max-width:35vw}
-html.tv .vsn{font-size:min(calc(var(--v)*6.8),calc(62vw/var(--n,8)));white-space:nowrap}
-html.tv .vsg{gap:calc(var(--v)*1);justify-content:center}html.tv .vsg .av{width:calc(var(--v)*6.7);flex:0 1 auto;min-width:0}
-html.tv .vsp{max-width:33vw;padding:.15em .8em .3em;overflow-wrap:anywhere}
-html.tv .vsd.t0{padding-left:11vw}html.tv .vsd.t1{padding-right:11vw}html.tv .vsd.t0{padding-right:1vw}html.tv .vsd.t1{padding-left:1vw}
-html.tv .vsx span{font-size:calc(var(--v)*17.7)}html.tv[data-th=cinema] .vsx span{font-size:calc(var(--v)*11.5)}
 html.tv #sh span{font-size:calc(var(--v)*8.9);max-width:90vw}html.tv #sh .big2{font-size:calc(var(--v)*12)}
 /* خلفية البداية: نفس الشكل بطبقات أقل */
 @supports(color:color-mix(in srgb,red,blue)){html[data-th] .wall{opacity:1}}.wall div{will-change:transform}
@@ -194,8 +186,6 @@ html.tv #sh span{font-size:calc(var(--v)*8.9);max-width:90vw}html.tv #sh .big2{f
 /* بدون paint-order: الحدود بالظل */
 .nps.vx #sh span,.nps:is([data-th=majlis],[data-th=studio],[data-th=stickers]) .vsx span,.nps[data-th=stickers] :is(nav b,.home h1,.big){-webkit-text-stroke:0!important;--q:.065em;text-shadow:var(--q) 0 var(--qc),calc(var(--q)*-1) 0 var(--qc),0 var(--q) var(--qc),0 calc(var(--q)*-1) var(--qc),calc(var(--q)*.7) calc(var(--q)*.7) var(--qc),calc(var(--q)*-.7) calc(var(--q)*.7) var(--qc),calc(var(--q)*.7) calc(var(--q)*-.7) var(--qc),calc(var(--q)*-.7) calc(var(--q)*-.7) var(--qc)!important}
 .nps #sh span{--qc:var(--so)}.nps .vsx span{--qc:var(--dk)}.nps[data-th=studio] .vsx span{--qc:#050a2e}.nps[data-th=stickers] .vsx span{--qc:#17120c}.nps[data-th=stickers] :is(nav b,.home h1,.big){--qc:#fff}
-html.tv .vsd .vsg{max-width:31vw}
-html[data-th=majlis] .vsn{background:var(--dk);padding:.08em .5em .2em;border-radius:99px}html.tv[data-th=majlis] .vsn{font-size:min(calc(var(--v)*6),calc(54vw/var(--n,8)))}
 /* تلفزيونات متصفحها 960×540: نفس توزيع الشاشة الكبيرة */
 @media(max-width:999px){html.tv .grps:not(.one){grid-template-columns:3fr 4fr}.tv.vx .board .tile img,.tv.vx .cats .tile img{aspect-ratio:auto!important;height:100%;min-height:0}}
 .tv .grp>h3 small{font-size:.6em}
