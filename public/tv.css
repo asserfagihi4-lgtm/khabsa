@@ -1,0 +1,76 @@
+/* وضع التلفزيون: كل المقاسات من --u (١٪ من الشاشة)، و--fk يصغّر المحتوى إذا زاد عن الشاشة */
+.tv{--v:min(1vw,1.7778vh)}
+.tv body{--u:var(--v);height:100dvh;min-height:0;overflow:hidden}.tv body.ovf{height:auto;min-height:100dvh;overflow:auto}
+.tv #stage{--u:calc(var(--v)*var(--fk,1));width:90vw;padding:1vh 0;margin:0 auto;min-height:0;align-content:safe center}.tv .ovf #stage{min-height:auto}
+.tv nav{padding:1.2vh 4vw}.tv nav b{font-size:calc(var(--v)*2.6)}.tv nav .sm{font-size:calc(var(--v)*1);min-height:0;padding:.5em 1em;transition:opacity .5s}
+.tv .idle{cursor:none}.tv .idle nav .sm:not(.ask){opacity:0}
+.tv nav .ask{font-size:calc(var(--v)*1.4)}
+.tv .c{gap:calc(var(--u)*1.3)}
+.tv :is(h2){font-size:calc(var(--u)*4.3)}.tv h3{font-size:calc(var(--u)*2.8)}
+.tv .big{font-size:calc(var(--u)*10)}.tv .big.fit{font-size:calc(var(--u)*7)}
+.tv .note,.tv .c>.note{font-size:calc(var(--u)*1.75);max-width:62ch;line-height:1.45}
+.tv #stage :is(button,input){font-size:calc(var(--u)*1.75)}
+.tv #stage :is(.row,.c,.home,.intro div,form)>button:not(#clk){min-height:calc(var(--u)*3.9);padding:.45em 1.5em}
+.tv .row{gap:calc(var(--u)*1)}
+/* النقاط */
+.tv .tm{font-size:calc(var(--v)*2.7);padding:.7vh 4vw}.tv #mid{font-size:calc(var(--v)*1.9);padding:.5vh 2vw}
+/* المؤقت */
+.tv #stage #clk{font-size:calc(var(--u)*5.6);min-width:calc(var(--u)*13);padding:.12em .3em .2em}.tv #clk u,.tv #tb{height:calc(var(--u)*.8)}
+/* البداية */
+.tv .home{width:86vw}.tv .home h1{font-size:min(30vh,18vw)!important}
+.tv .home:has(.setup){grid-template-columns:1.2fr auto;column-gap:6vw;align-content:center;grid-template-rows:1fr auto auto 1fr}
+.tv .home:has(.setup) h1{align-self:end}.tv .home:has(.setup)>.row{grid-column:1;align-self:start}
+.tv .home:has(.setup) .setup{grid-area:1/2/5/3;align-self:center}
+.tv .home .row .sm{font-size:calc(var(--u)*1.1)!important;min-height:0;padding:.5em 1em!important}
+.tv .hs{width:calc(var(--u)*27);padding:calc(var(--u)*1.4)}.tv .hs .qr,.tv .hs .okk{max-width:none;width:100%}
+.tv .c>.hs{width:calc(var(--u)*13);padding:calc(var(--u)*.7)}
+.tv .set label,.tv .set input{font-size:calc(var(--u)*1.6)}.tv .set{gap:calc(var(--u)*1)}.tv .seg span{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);font-size:calc(var(--u)*2)}.tv .vs>b{font-size:calc(var(--u)*3.4)}
+/* باركودات */
+.tv .seats{gap:calc(var(--u)*1.3)}
+.tv .seat{width:calc(var(--u)*21);gap:calc(var(--u)*.6);padding:calc(var(--u)*1)}.tv .seat>b{font-size:calc(var(--u)*2.6)}.tv .seat small{font-size:calc(var(--u)*1.35)}
+.tv .seat :is(.qr,.okk){max-width:none;width:100%}.tv .okk{font-size:calc(var(--u)*3)}.tv .okk .av{width:calc(var(--u)*6);height:auto;aspect-ratio:16/26}
+.tv .lob{padding:calc(var(--u)*1.1)}.tv .lob h3{font-size:calc(var(--u)*3);margin-bottom:calc(var(--u)*.8)}.tv .lob .seats{gap:calc(var(--u)*.9)}
+.tv .lob .seat{width:calc(var(--u)*12.6);padding:calc(var(--u)*.6)}.tv .lob .seat>b{font-size:calc(var(--u)*2)}.tv .lob .okk{font-size:calc(var(--u)*2.1)}.tv .lob .okk .av{width:calc(var(--u)*4.2);height:auto}
+/* اللوحة والفئات */
+.tv .board{grid-template-columns:repeat(6,1fr);gap:calc(var(--v)*1)}.tv .cats{grid-template-columns:repeat(8,1fr);gap:calc(var(--v)*.8)}
+.tv .board .tile{aspect-ratio:auto;height:calc((100dvh - var(--v)*22)/2*var(--fk,1))}
+.tv .cats .tile{aspect-ratio:auto;height:calc((100dvh - var(--v)*22.5)/3*var(--fk,1))}
+.tv #stage .board .tile span{font-size:calc(var(--u)*1.75)}.tv #stage .cats .tile span{font-size:calc(var(--u)*1.4)!important;line-height:1.2}
+.tv #stage .tile.rnd span{font-size:calc(var(--u)*2.4)!important}.tv .tile em{font-size:calc(var(--u)*2.3)}
+.tv #stage:has(.board),.tv #stage:has(.cats){width:92vw}.tv :is(.c:has(.board),.c:has(.cats)){gap:calc(var(--v)*.6)}.tv :is(.c:has(.board),.c:has(.cats)) h2{font-size:calc(var(--u)*3.2)}
+.hosted:not(.loc) .cats [data-v=own]{display:none}
+/* الشرح */
+.tv .intro{grid-template-columns:1.05fr 1fr;gap:4vw}.tv .shot{aspect-ratio:auto;height:calc(62vh*var(--fk,1));width:100%}.tv .intro h2{font-size:calc(var(--u)*5)}
+.tv .rules{font-size:calc(var(--u)*2);gap:calc(var(--u)*1);line-height:1.45}.tv .rules li::before{margin-top:.55em}
+/* سباق الصور: الصورة هي البطل */
+.tv #stage:has(.duel){width:94vw}
+.tv .duel{grid-template-columns:calc(var(--u)*15) minmax(0,1fr) calc(var(--u)*15);gap:1.4vw}
+.tv .frame{height:calc((100dvh - var(--v)*24)*var(--fk,1));padding:calc(var(--v)*.8)}
+.tv .hosted:not(.loc) .frame{height:calc((100dvh - var(--v)*17.5)*var(--fk,1))}
+.tv .frame canvas{width:100%;height:100%;object-fit:contain}
+.tv .frame .pix{font-size:calc(var(--u)*8)}.tv .frame .pix.l2{font-size:calc(var(--u)*6)}.tv .frame .pix.l3{font-size:calc(var(--u)*4.4)}
+.tv .frame .ansr{font-size:calc(var(--u)*4.6);inset:auto 0 0;padding:.25em}
+.tv .pl{padding:calc(var(--u)*1.2) calc(var(--u)*.6);gap:calc(var(--u)*.8)}.tv .pl .av{width:calc(var(--u)*7);height:auto;aspect-ratio:16/26}.tv .pl b{font-size:calc(var(--u)*2.5)}.tv .pl s{font-size:calc(var(--u)*5.6)}
+.tv .pl.on #clk{max-width:none;min-width:0!important}
+.tv .c:has(.duel){gap:calc(var(--v)*.5)!important}.tv .c:has(.duel)>.note{font-size:calc(var(--v)*1.7)}
+/* باقي الألعاب */
+.tv .duo{gap:calc(var(--u)*1.3)}.tv .duo>*{font-size:calc(var(--u)*1.8);padding:calc(var(--u)*1.6)}.tv .duo h3{font-size:calc(var(--u)*5)}
+.tv .hints{gap:calc(var(--u)*1.1)}.tv #stage .hints>*{font-size:calc(var(--u)*2.1);min-height:calc(var(--u)*8.5);padding:calc(var(--u)*.8);line-height:1.35}.tv #stage .hints button{font-size:calc(var(--u)*2.3)}
+.tv .opts{gap:calc(var(--u)*1)}.tv .opt,.tv #stage .opts>button{font-size:calc(var(--u)*2.3);min-height:calc(var(--u)*6.2);padding:calc(var(--u)*.7) calc(var(--u)*1.6)}
+.tv .ct b{font-size:calc(var(--u)*3);min-width:2em}.tv #stage .opt button{width:calc(var(--u)*3.6);min-height:calc(var(--u)*3.6);font-size:calc(var(--u)*2.4);padding:0}
+.tv .chips{gap:calc(var(--u)*.7)}.tv .chips span{font-size:calc(var(--u)*2.5);padding:.12em .6em}
+.tv .nums{gap:calc(var(--u)*1.1)}.tv #stage .nums button{font-size:calc(var(--u)*6);min-height:calc(var(--u)*12);padding:0}
+.tv #stage .buzz button{font-size:calc(var(--u)*5);min-height:calc(var(--u)*13)}
+.tv .ans{width:calc(var(--u)*42)}.tv #stage .ans input{font-size:calc(var(--u)*2.4);min-height:calc(var(--u)*4.4)}
+.tv .card{padding:calc(var(--u)*2.4)}.tv .crd{font-size:calc(var(--u)*1)}
+/* النهاية */
+.tv .fin{min-height:calc((100dvh - var(--v)*14)*var(--fk,1))}.fin .fb{grid-row:3;align-self:end}.tv .fin .big{font-size:calc(var(--u)*7.5)}.tv .fb .pix{font-size:calc(var(--u)*3.4)}
+.tv .pr .av{width:calc(var(--u)*8.5);height:auto}.tv .pls .av{width:calc(var(--u)*5)}.tv .cup{width:calc(var(--u)*5)}
+.tv .vsp{font-size:calc(var(--v)*2.2)}.tv #lost{font-size:calc(var(--v)*1.5)}
+[data-th=majlis].tv nav{padding-bottom:calc(28px + 1vh)}
+/* الصور الطولية: خلفية مموهة من نفس الصورة بدل السواد */
+.tv .frame{overflow:hidden}.tv .frame canvas{position:relative}
+.tv .frame canvas.bk{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(1.6vw) brightness(.55);transform:scale(1.12);animation:bkin .4s both}@keyframes bkin{from{opacity:0}}
+.tv .frame .ansr{z-index:2}
+[data-th=cinema].tv .home h1{line-height:1.45;font-size:min(24vh,14vw)!important}
+[data-th=studio] #stage .opt.yes{background:linear-gradient(#ffe694,#ffb91f)}
