@@ -1,0 +1,46 @@
+#ent{display:none;position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none;color:#fff;perspective:120vw}
+#ent.on{display:block}#ent.out{opacity:0;transform:scale(1.12);transition:opacity .32s,transform .32s}
+#ent *{animation-fill-mode:both!important}
+.e-bg{position:absolute;inset:0;animation:e-in .25s}.e-bg[hidden]{display:none}@keyframes e-in{from{opacity:0}}
+.e-tt{position:absolute;inset:0;display:grid;place-items:center;text-align:center;animation:e-tt .55s 1.05s}@keyframes e-tt{from{opacity:0;transform:scale(2.3)}60%{opacity:1;transform:scale(.93)}}
+#ent .e-tt h2{font:900 clamp(46px,9.5vw,20vh)/1.25 var(--fd);color:#fff;margin:0;padding:.06em .5em .14em;background:#140a0ad9;border-radius:.22em;-webkit-text-stroke:0;filter:none;text-shadow:none;transform:rotate(-2.5deg)}
+#ent .e-tt .flg{animation:none!important;font-size:min(13vw,24vh);filter:none}
+#ent[data-e=race] .e-tt,#ent[data-e=bid] .e-tt{animation-delay:.95s}
+/* لوحة تنقلب */
+.e-bd{position:absolute;inset:6vh 5vw;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:1.4vw}
+.e-fl{position:relative;transform-style:preserve-3d;animation:e-fl .75s calc(.25s + var(--i)*.11s)}.e-fl b,.e-fl s{position:absolute;inset:0;display:grid;place-items:center;border-radius:1.2vw;border:.35vw solid #f4c04a;backface-visibility:hidden;text-decoration:none}
+.e-fl b{background:#fff1cf;color:#0b1f5c;font:900 9vw/1 Changa,sans-serif}.e-fl s{background:linear-gradient(#1f5fd6,#0e2f85);transform:rotateX(180deg)}@keyframes e-fl{from{transform:rotateX(0)}to{transform:rotateX(180deg)}}
+/* صور */
+.e-ph{position:absolute;left:50%;top:50%;width:21vw;height:15vw;margin:-7.5vw 0 0 -10.5vw;object-fit:cover;border:.8vw solid #fff;border-bottom-width:2.2vw;background:#fff;animation:e-ph 2.55s calc(var(--i)*.035s)}
+@keyframes e-ph{0%{transform:translate(var(--fx),var(--fy)) rotate(calc(var(--r)*7))}24%,76%{transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{transform:translate(var(--fx),var(--fy)) rotate(calc(var(--r)*-6))}}
+/* فلوس */
+.ecn{display:block;width:5vw;height:5vw;border-radius:50%;background:radial-gradient(circle,#ffd968 52%,#c98a1c 54% 60%,#f2bb3c 62%)}
+.e-dr{position:absolute;top:0;left:var(--x);animation:e-dr 1.3s calc(var(--i)*.075s)}@keyframes e-dr{from{transform:translateY(-14vh) rotate(0)}to{transform:translateY(115vh) rotate(400deg)}}
+.e-cs{position:absolute;inset:0;display:flex;gap:1.6vw;align-items:center;justify-content:center}.e-cd{position:relative;width:12.5vw;height:19vw;transform-style:preserve-3d;animation:e-cd 1.1s calc(var(--i)*.09s)}.e-cd b,.e-cd s{position:absolute;inset:0;display:grid;place-items:center;border-radius:1vw;backface-visibility:hidden;text-decoration:none;font:900 8vw/1 var(--fd)}.e-cd b{background:#f7ecd8;color:#3b4d14}.e-cd s{background:#e2a93b;color:#2b1c04;transform:rotateY(180deg)}@keyframes e-cd{from{transform:translateY(100vh)}45%{transform:translateY(0) rotateY(0)}to{transform:rotateY(180deg)}}
+/* مطرقة */
+.e-gv{position:absolute;left:31vw;top:calc(84vh - 28vw);width:40vw;transform-origin:96% 50%;animation:e-gv 1.25s}@keyframes e-gv{0%{transform:translateX(70vw) rotate(50deg)}35%{transform:rotate(58deg)}60%{transform:rotate(-14deg)}75%{transform:rotate(26deg)}92%,100%{transform:rotate(-14deg)}}
+.e-bl{position:absolute;left:24vw;bottom:14vh;width:26vw;height:7vh;border-radius:1vw;background:#7a4218;border-top:1.4vh solid #e0b070;animation:e-in .3s}
+.e-rg{position:absolute;left:37vw;top:78vh;width:20vw;height:20vw;margin:-10vw;border-radius:50%;border:1vw solid #ffe1a8;animation:e-rg .7s .76s}@keyframes e-rg{0%{transform:scale(0);opacity:1}to{transform:scale(6);opacity:0}}
+/* حروف */
+.e-lt{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6vw,1fr));place-items:center;color:#8fe8d8}.e-lt b{font:900 5.4vw/1 var(--fd);animation:e-lt 1.5s calc(var(--i)*.06s)}@keyframes e-lt{0%{opacity:0;transform:translateY(-6vh) scale(.4)}25%{opacity:1;transform:none}60%{opacity:1;transform:scale(1.15)}100%{opacity:.13;transform:rotate(90deg) scale(.7)}}
+/* ستارة */
+.e-cu{position:absolute;inset:0 0 0 50%;background:repeating-linear-gradient(90deg,#7d0f1c 0 2.2vw,#b71c2e 3.4vw 4.6vw,#7d0f1c 6.8vw);animation:e-cb .95s 1.55s}.e-cu.a{inset:0 50% 0 0;animation-name:e-ca}@keyframes e-ca{to{transform:translateX(-101%)}}@keyframes e-cb{to{transform:translateX(101%)}}
+.e-pl{position:absolute;inset:0 0 auto;height:15vh;background:radial-gradient(ellipse 5vw 5vh at 50% 100%,#f2bb3c 88%,#0000 90%) 0 0/10vw 100%,linear-gradient(#93121f 68%,#0000 0);animation:e-pl .6s 1.75s}@keyframes e-pl{to{transform:translateY(-101%)}}
+#ent[data-e=act] .e-tt{animation:e-ac 1.7s .15s}@keyframes e-ac{0%{opacity:0;transform:scale(.4)}25%,78%{opacity:1;transform:none}to{opacity:0;transform:scale(1.4)}}
+/* بلاطات */
+.e-tl{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr)}.e-tl div{display:grid;place-items:center;background:#4a2f16;box-shadow:inset 0 0 0 .3vw #f0d9b0;animation:e-tl .75s calc(1.05s + var(--i)*.07s)}.e-tl b{font:900 7vw/1 var(--fd);color:#f0d9b0}@keyframes e-tl{from{transform:none}to{transform:translateY(120vh) rotate(var(--r))}}
+#ent[data-e=hide] .e-tt{animation:e-ac 1.95s .25s}
+/* تخاطر */
+.e-or{position:absolute;top:50%;left:50%;width:30vw;height:30vw;margin:-15vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff8a5c 45%,#c5421c);animation:e-oa .85s}.e-or.b{background:radial-gradient(circle at 35% 30%,#fff,#62d8c4 45%,#13806e);animation-name:e-ob}@keyframes e-oa{from{transform:translateX(80vw)}to{transform:translateX(9vw)}}@keyframes e-ob{from{transform:translateX(-80vw)}to{transform:translateX(-9vw)}}
+.e-wv{position:absolute;top:50%;left:50%;width:30vw;height:30vw;margin:-15vw;border-radius:50%;border:.8vw solid #fff;animation:e-wv 1.1s calc(.8s + var(--i)*.16s)}@keyframes e-wv{0%{transform:scale(.4);opacity:0}10%{opacity:1}to{transform:scale(4.4);opacity:0}}
+/* قروش */
+.e-st{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end;gap:3vw;padding-bottom:3vh}.e-st div{display:flex;flex-direction:column-reverse}.e-st u{display:block;width:10vw;height:6.5vh;border-radius:1vw;background:linear-gradient(90deg,#c98a1c,#ffe08a 30%,#f2bb3c 60%,#a86f10);border:.25vw solid #7a4f08;animation:e-cn .4s calc(var(--i)*.085s)}@keyframes e-cn{from{transform:translateY(-110vh)}80%{transform:translateY(0)}90%{transform:translateY(-1.4vh)}}
+/* ارقام */
+.e-nm{position:absolute;left:var(--x);top:0;color:#7db8f0;animation:e-nu 1.7s calc(var(--i)*.08s)}.e-nm b{display:block;font:900 11vw/1.15 var(--fd);text-align:center;width:7vw;opacity:.75}.e-nm.dn{animation-name:e-nd}@keyframes e-nu{from{transform:translateY(105vh)}to{transform:translateY(-45vh)}}@keyframes e-nd{from{transform:translateY(-95vw)}to{transform:translateY(-10vh)}}
+.e-ar{position:absolute;left:8vw;bottom:14vh;width:16vw;height:22vw;background:#3ddc84;clip-path:polygon(50% 0,100% 50%,70% 50%,70% 100%,30% 100%,30% 50%,0 50%);animation:e-au .6s .85s}.e-ar.dn{left:auto;right:8vw;background:#ff5a4a;clip-path:polygon(30% 0,70% 0,70% 50%,100% 50%,50% 100%,0 50%,30% 50%);animation-name:e-ad}@keyframes e-au{from{transform:translateY(100vh)}}@keyframes e-ad{from{transform:translateY(-100vh)}}
+/* فقاعات */
+.e-bb{position:absolute;left:var(--x);top:var(--y);padding:.25em .7em .35em;font:800 5vw/1.3 var(--fd);color:#143c2c;background:#fff;border-radius:2.4vw 2.4vw 0 2.4vw;transform-origin:100% 100%;animation:e-bb .4s calc(.1s + var(--i)*.095s)}.e-bb.l{background:#ffd766;border-radius:2.4vw 2.4vw 2.4vw 0;transform-origin:0 100%}@keyframes e-bb{from{transform:scale(0)}70%{transform:scale(1.18)}}
+/* بوابات */
+.e-dg{position:absolute;inset:-2vh -2vw 49.8% ;background:linear-gradient(#0000 calc(100% - 9vh),#1a1208 0) ,repeating-linear-gradient(-55deg,#f2b51c 0 5vw,#1a1208 5vw 10vw);animation:e-da 2.4s}.e-dg.b{inset:49.8% -2vw -2vh;background:linear-gradient(#1a1208 9vh,#0000 0),repeating-linear-gradient(-55deg,#f2b51c 0 5vw,#1a1208 5vw 10vw);animation-name:e-db}@keyframes e-da{0%,100%{transform:translateY(-101%)}21%,80%{transform:none}25%{transform:translateY(-3%)}}@keyframes e-db{0%,100%{transform:translateY(101%)}21%,80%{transform:none}25%{transform:translateY(3%)}}
+#ent[data-e=risk] .e-tt{animation:e-rk 1.45s .5s}@keyframes e-rk{0%{opacity:0;transform:scale(2.2)}18%,80%{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
+#ent.sk{animation:shk .35s}

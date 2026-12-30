@@ -21,6 +21,7 @@ function show2(k){if(S.mute)return;try{audio();if(ac.state!=='running')return;co
   if(k==='clap')for(let i=0;i<70;i++){const a=Math.random()*1.7;N(a,.05,.22*(1-a/2.4),900+Math.random()*1400,1.2)}
   if(k==='roll')for(let i=0;i<20;i++)N(i*.042,.06,.1+i*.016,190,.8);
   if(k==='bell'){O(0,.9,.16,1244,'sine');O(0,.7,.1,1866,'sine');O(0,.12,.2,120,'triangle',50)}
+  if(k==='whoosh'){const n=ac.sampleRate*.45|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const o=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();o.buffer=b;l.type='bandpass';l.Q.value=.9;l.frequency.setValueAtTime(350,t0);l.frequency.exponentialRampToValueAtTime(2400,t0+.4);g.gain.value=.22;o.connect(l).connect(g).connect(ac.destination);o.start(t0)}
   if(k==='wrong'){O(0,.65,.13,150,'sawtooth',88);O(0,.65,.09,104,'square',70)}}catch{}}
 let title='';
 function bar(){const h=$('#hud');h.hidden=!S.on;if(S.on){const v=t=>g?g[t]:S.t[t].w;if(!$('#h0'))h.innerHTML=`<div class="tm" id="h0"><b></b><i></i></div><div id="mid"></div><div class="tm" id="h1"><b></b><i></i></div>`;for(const t of[0,1]){$(`#h${t} b`).textContent=S.t[t].n;$(`#h${t} i`).textContent=v(t)}$('#mid').textContent=g?title:'خبصة'}$('#exit').hidden=!g;const live=ac?.state==='running';$('#snd').textContent=!live?'شغّل الصوت':S.mute?'الصوت مقفل':'الصوت شغال';$('#snd').classList.toggle('ask',!live);$('#mus').textContent=S.nomus?'الموسيقى مقفلة':'الموسيقى';$('#mus').classList.toggle('offb',!!S.nomus);$('#crb').classList.toggle('offb',!!S.nocrt);document.body.classList.toggle('crt',!S.nocrt&&!isPhone);Music.on=!S.nomus;Music.vol()}
@@ -412,7 +413,7 @@ function lobby(){
   let was='';Net.cb=()=>{const n=JSON.stringify(Net.on);if(n!==was){was=n;snd('ok');const e=$('#ss');if(e)e.innerHTML=h();World.avatars()}};
   stage.onclick=e=>{if(e.target.dataset.v){Net.cb=null;enter()}};snap()}
 function hub(){
-  World.set('hub');Music.set('calm');gen++;g=null;Net.cb=null;document.body.classList.remove('loc');save();if(Net.ok)idle();
+  World.set('hub');Music.set('calm');gen++;g=null;Net.cb=null;entOff();ENT.warm();document.body.classList.remove('loc');save();if(Net.ok)idle();
   const n=Object.keys(S.done).length,w=S.t[0].w>=S.target?0:S.t[1].w>=S.target?1:n===GAMES.length?(S.t[0].w===S.t[1].w?2:S.t[0].w>S.t[1].w?0:1):-1;
   if(w>=0)return final(w);
   show(`<div class="c"><h2>${n?'وش اللعبة الجاية؟':'اختاروا أول لعبة'}</h2><p class="note">${tn(n%2)} يختارون. أول فريق يوصل ${S.target} يفوز</p><div class="grps">${[['بدون جوالات','العبوها من الشاشة بس',GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span>${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}</div></section>`).join('')}</div><div class="row"><button class="main" data-v="?">لعبة عشوائية</button>${Net.ok?'<button class="alt" data-v="q">باركود الجوالات</button>':''}<button class="alt" data-v="!">مباراة جديدة</button></div></div>`);
@@ -420,9 +421,19 @@ function hub(){
   stage.onclick=async e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;snd('tap');if(v==='!')return home();if(v==='q')return lobby();if(v!=='?')return play(v);
     stage.onclick=null;const l=GAMES.filter(x=>S.done[x[0]]==null).map(x=>x[0]);let k=Math.random()*l.length|0;const N=12+(Math.random()*5|0);for(let i=0;i<N;i++){k=(k+1)%l.length;stage.querySelectorAll('.pick').forEach(b=>b.classList.remove('pick'));$(`[data-v=${l[k]}]`).classList.add('pick');snd('roll');await sleep(70+i*12)}await sleep(600);play(l[k])};
 }
+/* دخلة اللعبة فوق شاشة الشرح، وتنتهي لحالها أو إذا كمل المقدم */
+let entT=[];
+function entOff(){entT.forEach(clearTimeout);entT=[];const e=$('#ent');e.className='';e.innerHTML=''}
+function entrance(id,nm){
+  if(calm||!ENT.has(id)){dissolve();return}
+  entOff();const e=$('#ent'),G=ENT.g(id),q=gen;e.dataset.e=id;e.innerHTML=ENT.html(id,nm,lite);e.className='on';
+  const at=(ms,f)=>entT.push(setTimeout(()=>q===gen?f():entOff(),ms));
+  for(const[ms,k]of G.s)at(ms,()=>{if(k==='!'){e.classList.remove('sk');void e.offsetWidth;e.classList.add('sk')}else/^(hit|tap)$/.test(k)?snd(k):show2(k)});
+  if(id==='mind')at(830,()=>burst(innerWidth/2,innerHeight/2,['#fff','#ffd83d','#ff8a5c','#62d8c4'],60));
+  at(G.d-300,()=>e.classList.add('out'));at(G.d+60,entOff)}
 async function play(id){
   const [,cv,nm,ru]=GAMES.find(x=>x[0]===id);g=[0,0];title=nm;World.set(id);
-  dissolve();await live(`<div class="c"><div class="intro"><canvas class="shot" aria-hidden="true"></canvas><div><h2>${nm}</h2><ul class="rules">${ru.map(x=>`<li>${x}</li>`).join('')}</ul><button class="main" data-v="1" autofocus>فهمنا، ابدأوا</button></div></div></div>`,null,(v,d)=>d(v),()=>load(`img/${cv}.webp`).then(m=>{const c=$('.shot');if(m&&c)mosaic(c,m)}));
+  const ready=live(`<div class="c"><div class="intro"><canvas class="shot" aria-hidden="true"></canvas><div><h2>${nm}</h2><ul class="rules">${ru.map(x=>`<li>${x}</li>`).join('')}</ul><button class="main" data-v="1" autofocus>فهمنا، ابدأوا</button></div></div></div>`,null,(v,d)=>d(v),()=>load(`img/${cv}.webp`).then(m=>{const c=$('.shot');if(m&&c)setTimeout(()=>c.isConnected&&mosaic(c,m),ENT.has(id)&&!calm?ENT.g(id).d-500:0)}));entrance(id,nm);await ready;entOff();
   Music.set('fast');await PLAY[id]();Music.set('calm');
   const w=g[0]===g[1]?2:g[0]>g[1]?0:1;dissolve();snd('win');if(w<2)rain([TC[w],'#fff','#ffd83d']);
   const v=+await wait(`<div class="c"><p class="note">${nm}</p><h2>${w===2?'تعادل!':tn(w)+' فازوا'}</h2><div class="duo"><div>${tn(0)}<h3>${g[0]}</h3></div><div>${tn(1)}<h3>${g[1]}</h3></div></div><p class="note">${w===2?'اتفقوا لمين النقطة، أو كملوا بدونها':'سجلوا النقطة، أو غيروها إذا فيه اعتراض'}</p><div class="row"><button class="c0" data-v="0">${w===0?'سجلوها لـ ':''}${tn(0)}</button><button class="c1" data-v="1">${w===1?'سجلوها لـ ':''}${tn(1)}</button><button class="alt" data-v="2">بدون نقطة</button></div></div>`,w);
