@@ -6,6 +6,7 @@ const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[
 const norm=s=>String(s).replace(/[\u064B-\u0652\u0640؟?.،!]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim().replace(/(^|\s)ال/g,'$1').replace(/\s+/g,'');
 const digits=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt()-1632);
 let S={on:false,target:4,mute:false,t:[{n:'الصقور',p:'لاعب 1، لاعب 2',w:0},{n:'النمور',p:'لاعب 3، لاعب 4',w:0}],done:{},used:{}};
+const npt=n=>n===1?'نقطة':n===2?'نقطتين':n>10?n+' نقطة':n+' نقاط';
 let gen=0,g=null,T=null,own=[],keyFn=null,ac=null;
 const save=()=>{try{localStorage.setItem('khabsa1',JSON.stringify(S))}catch{}};
 /* وضع اثنين: كل فريق لاعب واحد، والأسماء والهدف محفوظة لكل وضع لحاله */
@@ -125,6 +126,8 @@ function startT(sec,end,max=sec){stopT();const m=T={left:sec,run:true,last:perfo
 const CLK='<button id="clk" type="button" title="اضغط لإيقاف الوقت أو تكميله" aria-label="المؤقت، اضغط للإيقاف أو التكميل"><span id="cn"></span><u><i id="tb"></i></u></button>';
 const pass=(name,t,note='لا أحد ثاني يشوف الشاشة')=>(dissolve(),wait(`<div class="c"><p class="note">عطوا الجهاز لـ</p><p class="big">${esc(name)}</p><p class="note">${note}</p><button class="main" data-v="1">أنا ${esc(name)}، وريني</button></div>`,t));
 /* الشاشات السرية: نفسها تشتغل على الجوال أو على الجهاز الرئيسي */
+/* الرسم على الجوال: ink اللوح الشغال، inkTo الغرفة والكرسي، inkIn الرسايل العابرة */
+let ink=null,inkTo=['',''],inkIn=null;
 const ASK={
   text:(p,t)=>live(`<div class="c">${CLK}<p class="note">${esc(p.ty)}</p><h2>${esc(p.q)}</h2><form class="ans"><input id="a" maxlength="40" autocomplete="off" autofocus aria-label="جوابك"><button class="main" data-v="1">أرسل</button></form></div>`,t,(v,d)=>{const x=$('#a').value.trim();if(x)d(x)},d=>startT(25,()=>d($('#a').value.trim()))),
   num:(p,t)=>{const val=p.val??'',ok=x=>/^\d{1,9}$/.test(x);return live(`<div class="c">${CLK}<p class="note">${p.from?`${esc(p.from)} قال ${+val}. ترفعه، تنزله ولا تثبته؟`:'اكتب تخمينك'}</p><h2>${esc(p.q)}</h2><form class="ans"><input id="a" inputmode="numeric" autocomplete="off" value="${esc(val)}" autofocus aria-label="الرقم"><button class="main" data-v="1">ثبّت</button></form></div>`,t,(v,d)=>{const x=digits($('#a').value).trim();if(ok(x))d(+x)},d=>startT(40,()=>{const x=digits($('#a').value).trim();d(ok(x)?+x:+val||0)}))},
@@ -132,6 +135,13 @@ const ASK={
   split:(p,t)=>split(p.q,p.o,p.total,p.step,p.unit,p.sec,t),
   show:(p,t)=>wait(`<div class="c"><p class="note">${esc(p.ttl)}</p><p class="big fit">${esc(p.big)}</p><p class="note">${esc(p.sub||'')}</p><button class="main" data-v="1">${esc(p.btn||'شفتها')}</button></div>`,t),
   act:(p,t)=>wait(`<div class="c"><p class="note">مثّلها بدون كلام</p><p class="big fit">${esc(p.big)}</p><div class="row"><button class="main" data-v="1">عرفوها</button><button data-v="">أجّلها</button></div></div>`,t),
+  word:(p,t)=>wait(`<div class="c skw"><h2>وش بترسم؟</h2><div class="wds">${p.o.map((x,i)=>`<button class="lv l${i+1}" data-v="${i}"><small>${['سهلة، بنقطة','وسط، بنقطتين','صعبة، بثلاث'][i]}</small><b>${esc(x)}</b></button>`).join('')}</div></div>`,t),
+  draw:(p,t)=>live(`<div class="pad"><header><div><small>ارسم</small><b>${esc(p.big)}</b></div><span id="pt" role="timer" aria-label="الوقت الباقي"></span></header><div class="skb"><canvas id="bd" aria-label="لوح الرسم"></canvas></div>${inkBar()}<div class="row"><button class="main" data-v="1">عرفوها</button><button data-v="">غيّرها</button></div></div>`,t,
+    /* تغيير الكلمة يبي ضغطتين، عشان ما تضيع الرسمة بالغلط */
+    (v,d,b)=>{if(!v&&!b?.dataset.s){b.dataset.s=1;b.textContent='متأكد؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='غيّرها'}},2200);return}ink?.push();d(v)},
+    ()=>{document.body.classList.add('dr');const P=ink=inkOn(stage,$('#bd'),{send:(s,o)=>Net.ink(...inkTo,{g:p.id,s,o})});let left=null,run=false;
+      const f=()=>{const e=$('#pt');if(!e||P!==ink)return clearInterval(iv);if(left!==null){e.textContent=Math.max(0,Math.ceil(left));e.classList.toggle('low',left<=10);e.classList.toggle('off',!run)}if(run)left-=.25},iv=setInterval(f,250);
+      inkIn=m=>{if(m.d?.g===p.id)P.restore(m.d.o);if(m.e?.g===p.id){left=m.e.left;run=m.e.run;f()}}}),
   buzz:(p,t)=>wait(`<div class="c"><p class="note">${esc(p.ttl||'عرفت العبارة؟')}</p><button class="bz bzr c${t}" data-v="1" aria-label="اضغط"><i></i></button><p class="note">${esc(p.name||'')}</p></div>`,t).then(v=>{try{navigator.vibrate?.([80,40,160])}catch{}show2('bell');return v})};
 const clean=(p,v)=>{if(p.kind==='text')return String(v??'').slice(0,40);if(p.kind==='num')return Number.isInteger(v)&&v>=0&&v<1e9?v:+p.val||0;if(p.kind==='pick')return Math.min(p.o.length-1,Math.max(0,v|0))||0;if(p.kind==='split'){const a=p.o.map((_,i)=>Math.max(0,Array.isArray(v)?v[i]|0:0));return a.reduce((x,y)=>x+y,0)<=p.total?a:p.o.map(()=>0)}return v?'1':''};
 const seatCard=(t,k,st)=>`<div class="seat t${t}"><b>${esc(pl(t,k))}</b>${st==='ok'?`<div class="okk"><i class="tk"></i>وصل</div>`:Net.on[seat(t,k)]?`<div class="okk wt"><i class="tk w"></i>يجاوب…</div>`:Net.qr(seat(t,k))}<small>${st==='ok'?'جاوب من جواله':Net.on[seat(t,k)]?'السؤال على جواله':'صوّر الباركود بجوالك'}</small>`;
@@ -151,10 +161,10 @@ async function secret(items,ttl='الأسئلة على الجوالات',ans='')
   }
   if(Net.cb===cb)Net.cb=null;return res}
 /* الممثل جاهز؟ ترجع true إذا كلمته بتطلع على جواله */
-async function ready(t,k,sub){
+async function ready(t,k,sub,vb='يمثل'){
   if(!Net.ok){await pass(pl(t,k),t,sub);return false}
   dissolve();const s=seat(t,k);
-  const v=Net.on[s]?'1':await live(`<div class="c"><h2>${esc(pl(t,k))} يمثل</h2><div class="seats">${seatCard(t,k,'')}</div></div><button class="alt" data-v="">بدون جوال، من هذي الشاشة</button>${roomNote()}</div>`,t,(v,d)=>d(v),d=>{Net.cb=m=>{if(m.from===s&&m.up)d('1')}});
+  const v=Net.on[s]?'1':await live(`<div class="c"><h2>${esc(pl(t,k))} ${vb}</h2><div class="seats">${seatCard(t,k,'')}</div></div><button class="alt" data-v="">بدون جوال، من هذي الشاشة</button>${roomNote()}</div>`,t,(v,d)=>d(v),d=>{Net.cb=m=>{if(m.from===s&&m.up)d('1')}});
   Net.cb=null;if(v){await wait(`<div class="c"><p class="note">الكلمات بتطلع على جواله بس</p><h2>${esc(pl(t,k))}، جاهز؟</h2><button class="main" data-v="1">جاهز</button></div>`,t);return true}
   document.body.classList.add('loc');await pass(pl(t,k),t,sub);document.body.classList.remove('loc');return false}
 const all=async(txt,t,b='كملوا')=>{const v=await wait(`<div class="c">${txt}<button class="main" data-v="1" autofocus>${b}</button></div>`,t);if(b.includes('ابدأ'))await count();return v};
@@ -164,7 +174,7 @@ const deckLen=d=>d.gen?0:d.d.split('|').length+(WIKI[d.n]?WIKI[d.n].split('|').l
 const REB1=REB.filter(x=>x.split('|')[2]==='1'),REB2=REB.filter(x=>x.split('|')[2]!=='1');
 /* تساهل بسيط في الإملاء */
 const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<4)return false;if(a.includes(b)||b.includes(a))return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}}return e+(a.length-i)+(b.length-j)<=1};
-const BANK={reb1:REB1,reb2:REB2,hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK,...Object.fromEntries(Object.entries(FEUD).map(([k,v])=>['fd_'+k,v]))};
+const BANK={reb1:REB1,reb2:REB2,hint:HINT,bid:BID,code:CODE,act:ACT,sk1:SKETCH[0],sk2:SKETCH[1],sk3:SKETCH[2],hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK,...Object.fromEntries(Object.entries(FEUD).map(([k,v])=>['fd_'+k,v]))};
 const bankSize=()=>Object.values(BANK).reduce((a,x)=>a+x.length,0)+DECKS.reduce((a,d)=>a+deckLen(d),0);
 const bankUsed=()=>Object.values(S.used).reduce((a,x)=>a+x.length,0);
 const sums=()=>Array.from({length:60},()=>{const r=n=>1+Math.random()*n|0,k=r(4);if(k===1){const a=10+r(80),b=5+r(40);return[`${a} + ${b}`,a+b]}if(k===2){const a=30+r(60),b=r(28);return[`${a} − ${b}`,a-b]}if(k===3){const a=1+r(11),b=1+r(11);return[`${a} × ${b}`,a*b]}const b=1+r(9),c=1+r(9);return[`${b*c} ÷ ${b}`,c]}).map(([a,b])=>({q:a,a:String(b),ltr:1}));
@@ -175,7 +185,7 @@ const good=t=>{streak[t]++;streak[1-t]=0;const k=streak[t];if(k>=3){shout(`ست�
 const bad=t=>{if(t===0||t===1)streak[t]=0;shout(pickOne(['راحت عليك','ضيعتها!','يا خسارة','لا لا لا!']),'#ff304a');snd('boo')};
 /* النقاط تطير من وسط الشاشة لنتيجة صاحبها */
 const fly=(t,n)=>{const to=$(`#h${t} i`);if(calm||!to||!document.body.animate)return;const e=document.createElement('b');e.className='fly';e.dir='ltr';e.textContent='+'+n;e.style.background=TC[t];document.body.append(e);const a=e.getBoundingClientRect(),b=to.getBoundingClientRect(),X=innerWidth/2-a.width/2,Y=innerHeight*.46,x=b.left+b.width/2-a.width/2,y=b.top+b.height/2-a.height/2;e.animate([{transform:`translate(${X}px,${Y+60}px) scale(.3)`,opacity:0},{transform:`translate(${X}px,${Y}px) scale(1.25)`,opacity:1,offset:.28,easing:'ease-in'},{transform:`translate(${X}px,${Y}px) scale(1.1)`,opacity:1,offset:.45,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:.9}],{duration:900,easing:'cubic-bezier(.2,1.3,.4,1)'}).onfinish=()=>e.remove()};
-const add=(t,n)=>{g[t]+=n;snd(n?'ok':'no');bar();if(n)good(t);else bad(t);if(n){fly(t,n);const h=$('#h'+t),b=h.getBoundingClientRect();h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump');burst(b.left+b.width/2,b.top,[TC[t],'#fff','#ffd83d'])}};
+const add=(t,n,quiet)=>{g[t]+=n;snd(n?'ok':'no');bar();if(!quiet)n?good(t):bad(t);if(n){fly(t,n);const h=$('#h'+t),b=h.getBoundingClientRect();h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump');burst(b.left+b.width/2,b.top,[TC[t],'#fff','#ffd83d'])}};
 
 /* ───── الألعاب ───── */
 const PLAY={
@@ -260,6 +270,56 @@ async act(){
     Net.cb=null;if(ph)put(t,k,{kind:'idle'});
     await all(`<h2>${tn(t)} جابوا ${n} من 5</h2>${q.length?`<p class="note">باقي: ${q.join('، ')}</p>`:''}`,t);
   }
+},
+async sketch(){
+  const gal=[],SEC=90,PT=['بنقطة','بنقطتين','بثلاث نقاط'],three=()=>[1,2,3].map(i=>draw('sk'+i,SKETCH[i-1],1)[0]),q=lite?800:1200;
+  const copy=(cv,im)=>{cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0)};
+  for(let r=0;r<4;r++){
+    const t=r%2,k=r>>1,p=pl(t,k);let n=0,word='',pts=0,last=null;
+    const keep=(B,ok)=>{const x={im:B.shot(640),w:word,p,pts,ok};gal.push(x);if(gal.length>8)gal.shift();return x};
+    const html=lc=>`<div class="c sk ${lc?'lc':''}"><div class="skr"><aside class="pl on t${t}">${nb(p)}<p class="skn" id="skl">يرسم</p>${CLK}<p class="skn" id="sn">${n?npt(n):''}</p></aside><div class="skb"><canvas id="bd" role="img" aria-label="لوح الرسم"></canvas><i class="pen" id="pn" aria-hidden="true"></i><div class="skm" id="skm"></div></div>${lc?inkBar():''}</div><div class="row"><button class="main" data-v="ok">عرفوها</button><button data-v="no">غيّروها</button></div></div>`;
+    const ph=Net.mode==='sse'&&await ready(t,k,'أنت الرسام. الباقين يلفون وجيههم لين تختار الكلمة','يرسم');
+    if(ph){
+      const s=seat(t,k);let id=0,opts=[],B=null,busy=true,on=true,off=false,iv=0,seen='';const G0=gen,alive=()=>on&&gen===G0;
+      const msg=(h,c='')=>{const e=$('#skm');if(e){e.innerHTML=h;e.className='skm '+(h?'on ':'')+c}},btn=v=>stage.querySelectorAll('.sk .row [data-v]').forEach(b=>b.disabled=!v);
+      const tick=()=>{if(T&&word)Net.hint(s,{g:id,left:T.left,run:T.run})};
+      const next=()=>{if(!alive())return;busy=true;word='';opts=three();B?.flush();B=new Board($('#bd'),{live:true,pen:$('#pn'),w:q});$('#pn').classList.remove('on');$('#skl').textContent='يرسم';btn(0);if(!off)msg(`<b>${esc(p)}</b><span>يختار كلمة</span>`,'dots');id=put(t,k,{kind:'word',o:opts});tell('')};
+      const go=i=>{word=opts[i];pts=i+1;id=put(t,k,{kind:'draw',big:word});busy=false;msg('');btn(1);$('#skl').textContent='كلمة '+PT[i];tell(word);tick()};
+      /* الوقت يوقف لحظة نكشف الكلمة، ويكمل مع اللي بعدها */
+      const done=(h,c)=>{busy=true;btn(0);const w=T?.run;if(T)T.run=false;msg(h,c);setTimeout(()=>{if(!alive())return;if(T&&w&&!off)T.run=true;next()},1300)};
+      await count('ارسم!');
+      await live(html(0),t,(v,d)=>{if(busy||!word)return;
+        if(v==='ok'){n+=pts;keep(B,t);$('#sn').textContent=npt(n);add(t,pts,1);done(`<b>${esc(word)}</b><span>صح! +${pts}</span>`,'ok')}
+        else{snd('no');done(`<span>كانت</span><b>${esc(word)}</b>`)}},
+      d=>{Net.cb=m=>{if(m.from!==s||!alive())return;
+          if(m.d){if(m.d.g===id&&word)B.feed(m.d.s,m.d.o);return}
+          if('up'in m){off=!m.up;if(T)T.run=!off;if(off)msg(`<span>انقطع جوال ${esc(p)}. إذا ما رجع لحاله يصور الباركود</span>${Net.qr(s)}`,'lost');else msg(word?'':`<b>${esc(p)}</b><span>يختار كلمة</span>`,word?'':'dots');return}
+          if(m.id!==id)return;if(!word){const i=+m.v;if(i>=0&&i<3)go(i)}else if(!busy)cur?.(m.v?'ok':'no')};
+        startT(SEC,()=>d('time'));next();
+        iv=setInterval(()=>{if(!alive())return clearInterval(iv);const x=`${T?.run}|${T&&Math.floor(T.left/4)}`;if(x!==seen){seen=x;tick()}},300)});
+      on=false;Net.cb=null;clearInterval(iv);
+      if(word&&!busy){B.flush();if(!B.empty)last=keep(B,-1);else last={w:word}}
+      put(t,k,{kind:'idle'});
+    }else{
+      /* بدون جوال: يرسم على نفس الشاشة باللمس أو الماوس */
+      let left=SEC,first=Net.mode!=='sse';
+      for(;;){
+        document.body.classList.add('loc');if(first)await pass(p,t,'أنت الرسام. الباقين يلفون وجيههم');first=true;
+        const o=three(),i=+await ASK.word({o},t);document.body.classList.remove('loc');word=o[i]||o[0];pts=i+1;let P=null;
+        const v=await live(html(1),t,(v,d)=>{left=T?T.left:0;d(v)},d=>{P=inkOn(stage,$('#bd'),{w:q});$('#skl').textContent='كلمة '+PT[i];tell(word);startT(left,()=>d('time'),SEC)});P.stop();
+        if(v==='time'){last=P.B.empty?{w:word}:keep(P.B,-1);break}
+        if(v==='ok'){n+=pts;keep(P.B,t);add(t,pts)}else snd('no');
+        if(left<3)break;
+      }
+    }
+    if(last?.im){
+      const z=1-t,v=await live(`<div class="c sk"><h2>خلص الوقت! وش هذي؟</h2><div class="skb fz"><canvas id="bd"></canvas></div><p class="note">${tn(z)}، ${ww('لكم','لك')} فرصة وحدة تسرقونها ${PT[last.pts-1]}</p><div class="row"><button class="c${z}" data-v="1">جابوها</button><button data-v="">ما جابوها</button></div></div>`,z,(v,d)=>d(v),()=>{copy($('#bd'),last.im);tell(last.w)});
+      if(v){last.ok=z;add(z,last.pts)}else snd('no')
+    }
+    await all(`${last?`<p class="note">الكلمة كانت</p><p class="big fit">${esc(last.w)}</p>`:''}<h2>${n?`${tn(t)} جمعوا ${npt(n)}`:`${tn(t)} ما جمعوا شي`}</h2>`,t);
+  }
+  /* المعرض: آخر الرسمات قبل النتيجة */
+  const G=gal;if(G.length)await live(`<div class="c"><h2>معرض الرسامين</h2><div class="gal" style="--g:${G.length>6?4:G.length>4?3:Math.min(4,G.length)}">${G.map(x=>`<figure><canvas></canvas><figcaption><b>${esc(x.w)}</b><small>${esc(x.p)}</small></figcaption></figure>`).join('')}</div><button class="main" data-v="1" autofocus>شوفوا النتيجة</button></div>`,null,(v,d)=>d(v),()=>stage.querySelectorAll('.gal canvas').forEach((c,i)=>copy(c,G[i].im)));
 },
 async hide(){
   const qs=draw('hide',HIDE,5);
@@ -476,7 +536,7 @@ function hub(){
   World.set('hub');Music.set('calm');gen++;g=null;Net.cb=null;entOff();ENT.warm();document.body.classList.remove('loc');save();if(Net.ok)idle();
   const n=Object.keys(S.done).length,w=S.t[0].w>=S.target?0:S.t[1].w>=S.target?1:n>=GL().length?(S.t[0].w===S.t[1].w?2:S.t[0].w>S.t[1].w?0:1):-1;
   if(w>=0)return final(w);
-  show(`<div class="c"><h2>${n?'وش اللعبة الجاية؟':'اختاروا أول لعبة'}</h2><p class="note">${tn(n%2)} ${ww('يختارون. أول فريق','يختار. أول واحد')} يوصل ${S.target} يفوز</p><div class="grps ${ww('','one')}">${[[ww('بدون جوالات','ألعاب الاثنين'),'العبوها من الشاشة بس',GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].slice(0,S.duo?1:2).map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span>${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}${i?'':'<button data-v="?" class="tile rnd"><span>عشوائي</span></button>'}</div></section>`).join('')}</div><div class="row">${Net.ok&&!S.duo?'<button class="alt" data-v="q">باركود الجوالات</button>':''}<button class="alt" data-v="!">مباراة جديدة</button></div></div>`);
+  show(`<div class="c"><h2>${n?'وش اللعبة الجاية؟':'اختاروا أول لعبة'}</h2><p class="note">${tn(n%2)} ${ww('يختارون. أول فريق','يختار. أول واحد')} يوصل ${S.target} يفوز</p><div class="grps ${ww('','one')}">${[[ww('بدون جوالات','ألعاب الاثنين'),'العبوها من الشاشة بس',GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].slice(0,S.duo?1:2).map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${id==='sketch'?'new':''} ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span>${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}${i?'':'<button data-v="?" class="tile rnd"><span>عشوائي</span></button>'}</div></section>`).join('')}</div><div class="row">${Net.ok&&!S.duo?'<button class="alt" data-v="q">باركود الجوالات</button>':''}<button class="alt" data-v="!">مباراة جديدة</button></div></div>`);
   dissolve();
   stage.onclick=async e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;snd('tap');if(v==='!')return home();if(v==='q')return lobby();if(v!=='?')return play(v);
     stage.onclick=null;const l=GL().filter(x=>S.done[x[0]]==null).map(x=>x[0]);let k=Math.random()*l.length|0;const N=12+(Math.random()*5|0);for(let i=0;i<N;i++){k=(k+1)%l.length;stage.querySelectorAll('.pick').forEach(b=>b.classList.remove('pick'));$(`[data-v=${l[k]}]`).classList.add('pick');snd('roll');await sleep(70+i*12)}await sleep(600);play(l[k])};
@@ -524,14 +584,14 @@ let sure=0;$('#exit').onclick=()=>{if(Date.now()-sure<3000){sure=0;$('#exit').te
 addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'&&/\/th\//.test(m.src))m.src=m.src.replace('/th/','/img/')},true);
 /* وضع الجوال */
 async function phone(code,st){
-  document.body.classList.add('phone');const t=+st[0];let cur=0;
+  document.body.classList.add('phone');const t=+st[0];let cur=0;inkTo=[code,st];
   const say=(a,b)=>show(`<div class="c"><h2>${a}</h2><p class="note">${b}</p></div>`,t);
   say('لحظة…','نربط جوالك بالشاشة');
-  const ok=await Net.join(code,st,async m=>{if(!m||m.id===cur)return;if(m.th)theme(m.th);document.body.dataset.g=m.gm==='feud'?'feud':'';cur=m.id;gen++;const me=m.id;$('nav b').textContent=m.name||'خبصة';
+  const ok=await Net.join(code,st,async m=>{if(m?.d||m?.e)return inkIn?.(m);if(!m||m.id===cur)return;ink?.stop();ink=inkIn=null;document.body.classList.remove('dr');if(m.th)theme(m.th);document.body.dataset.g=m.gm==='feud'?'feud':'';cur=m.id;gen++;const me=m.id;$('nav b').textContent=m.name||'خبصة';
     if(!ASK[m.kind])return say(`هلا ${esc(m.name)}`,'عيونك على الشاشة الكبيرة. إذا جاء دورك بيطلع لك هنا');
     try{navigator.vibrate?.(60)}catch{}snd('go');
-    const v=await ASK[m.kind](m,t);if(me!==cur)return;Net.reply(m.id,v);
-    if(m.kind==='show')show(`<div class="c"><p class="note">${esc(m.ttl)}</p><p class="big fit">${esc(m.big)}</p><p class="note">خلها عندك، لا أحد يشوف</p></div>`,t);else say(m.kind==='act'?'اللي بعدها…':'وصل جوابك','عيونك على الشاشة')});
+    const v=await ASK[m.kind](m,t);if(me!==cur)return;Net.reply(m.id,v);document.body.classList.remove('dr');
+    if(m.kind==='show')show(`<div class="c"><p class="note">${esc(m.ttl)}</p><p class="big fit">${esc(m.big)}</p><p class="note">خلها عندك، لا أحد يشوف</p></div>`,t);else say(m.kind==='word'?'لحظة…':m.kind==='act'||m.kind==='draw'?'اللي بعدها…':'وصل جوابك',m.kind==='word'?'نجهز لك اللوح':'عيونك على الشاشة')});
   await new Promise(r=>setTimeout(r,7000));if(!cur)say('ما قدرنا نربط','تأكد إن الشاشة الرئيسية شغالة، وصور الباركود مرة ثانية')}
 async function hostPhone(code,key){
   document.body.classList.add('phone','hp');$('nav b').textContent='المقدم';let last=0,iv=0,left=0,run=false,m=null;

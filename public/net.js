@@ -23,6 +23,10 @@ const Net={ok:false,mode:'',box:{},on:{},cb:null,code:'',key:'',n:Date.now(),las
   put(seat,spec){this.box[seat]={...spec,id:++this.n};this.flush(seat);return this.n},
   flush(seat){if(this.mode==='sse'){const b=this.box[seat],go=i=>fetch(`api/m?c=${this.code}&to=${seat}&k=${this.key}`,{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok&&r.status!==403)throw 0}).catch(()=>{if(i<8&&this.box[seat]===b)setTimeout(()=>go(i+1),700)});go(0)}
     else if(this.room){const p={};for(const s in this.box)if(this.on[s]||s===seat)p[s]=this.box[s];this.room.presence({h:this.code,p}).catch(()=>{})}},
+  /* رسالة عابرة لجوال واحد: ما تنحفظ ولا تنعاد */
+  hint(seat,e){if(this.mode==='sse')fetch(`api/m?c=${this.code}&to=${seat}&k=${this.key}`,{method:'POST',body:JSON.stringify({e})}).catch(()=>{})},
+  /* دفعة رسم من الجوال. يرجع كم خطوة عند الخادم، أو -1 إذا الرسمة انتهت */
+  async ink(code,seat,d){const c=new AbortController(),k=setTimeout(()=>c.abort(),4000);try{const r=await fetch(`api/d?c=${code}&from=${seat}`,{method:'POST',body:JSON.stringify(d),signal:c.signal});if(!r.ok)throw 0;return(await r.json()).n}finally{clearTimeout(k)}},
   url(seat){const b=this.mode==='room'?'https://claude.ai/artifact/SdE5mcQBcEL3nnsKzfXjtK':location.href.split('#')[0];return seat==='h'?`${b}#h-${this.code}-${this.hk}`:`${b}#j-${this.code}-${seat}`},
   qr(seat){const q=qrcode(0,'M');q.addData(this.url(seat));q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+3} ${y+3}h1v1h-1z`;return`<svg class="qr" viewBox="0 0 ${n+6} ${n+6}" shape-rendering="crispEdges" role="img" aria-label="باركود الدخول"><path fill="#fff" d="M0 0h${n+6}v${n+6}H0z"/><path d="${d}"/></svg>`},
   /* جهة الجوال */

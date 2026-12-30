@@ -3,6 +3,8 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const ROOT=path.join(__dirname,'public'),PORT=process.env.PORT||3000,MAX=2000,rooms=new Map();
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8'};
 const SEAT=/^([01]-\d{1,2}|h)$/,send=(r,m)=>r.write('data: '+JSON.stringify(m)+'\n\n');
+/* الرسم المباشر: سجل خطوات واحد لكل غرفة، يكبر بس. كل دفعة معها رقم بدايتها، فالمكرر يتجاهل والمتأخر ينتظر دوره */
+const OPS=9000,okOp=o=>Array.isArray(o)&&o.length>0&&o.length<=130&&o.every(n=>Number.isInteger(n)&&n>-2000&&n<4000);
 http.createServer((q,s)=>{
   const u=new URL(q.url,'http://x'),g=k=>u.searchParams.get(k)||'';
   const bad=c=>{s.writeHead(c);s.end()};
@@ -18,14 +20,25 @@ http.createServer((q,s)=>{
       const L=R.subs[id]??=new Set();if(id!=='host')while(L.size>=4){const o=L.values().next().value;L.delete(o);o.end()}
       s.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','X-Accel-Buffering':'no'});s.write(': ok\n\n');s.inst=g('i');if(id==='host')for(const h of [...L]){if(h.inst!==s.inst)send(h,{bye:1});L.delete(h);h.end()}L.add(s);R.t=Date.now();
       const host=m=>{for(const h of R.subs.host||[])send(h,m)};
-      if(id==='host'){send(s,{peers:Object.keys(R.subs).filter(k=>k!=='host'&&R.subs[k].size)});const l=+g('l');if(l)for(const m of R.q)if(m.n>l&&Date.now()-m.n<3e4)send(s,m)}else{if(R.box[id])send(s,R.box[id]);host({from:id,up:1})}
+      if(id==='host'){send(s,{peers:Object.keys(R.subs).filter(k=>k!=='host'&&R.subs[k].size)});const l=+g('l');if(l)for(const m of R.q)if(m.n>l&&Date.now()-m.n<3e4)send(s,m);if(R.d)send(s,{from:R.d.from,d:{g:R.d.g,s:0,o:R.d.o}})}else{if(R.box[id])send(s,R.box[id]);if(R.d?.from===id&&R.box[id]?.id===R.d.g)send(s,{d:{g:R.d.g,s:0,o:R.d.o}});host({from:id,up:1})}
       const ka=setInterval(()=>send(s,{hb:1}),8000);
       q.on('close',()=>{clearInterval(ka);L.delete(s);if(id!=='host')setTimeout(()=>{if(!L.size)host({from:id,up:0})},3000)});return}
+    if(u.pathname.endsWith('/d')&&q.method==='POST'){
+      if(!R)return bad(404);const from=g('from');if(!SEAT.test(from)||from==='h')return bad(403);
+      let b='';q.on('data',d=>{b+=d;if(b.length>32768)q.destroy()});
+      q.on('end',()=>{let m;try{m=JSON.parse(b)}catch{return bad(400)}
+        if(!Number.isInteger(m?.g)||!Number.isInteger(m.s)||m.s<0||!Array.isArray(m.o)||!m.o.every(okOp))return bad(400);
+        const end=n=>{s.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});s.end(JSON.stringify({n}))};
+        const B=R.box[from];if(!B||B.id<m.g)return bad(404);if(B.kind!=='draw'||B.id!==m.g)return end(-1);
+        R.t=Date.now();if(R.d?.g!==m.g||R.d.from!==from)R.d={g:m.g,from,o:[],w:new Map()};const D=R.d;
+        if(m.s>D.o.length){if(D.w.size<40)D.w.set(m.s,m.o);return end(D.o.length)}
+        const at=D.o.length;let x=m;while(x){D.o.push(...x.o.slice(Math.max(0,D.o.length-x.s)).slice(0,OPS-D.o.length));x=null;for(const[k,o]of D.w)if(k<=D.o.length){D.w.delete(k);if(k+o.length>D.o.length){x={s:k,o};break}}}
+        if(D.o.length>at)for(const h of R.subs.host||[])send(h,{from,d:{g:D.g,s:at,o:D.o.slice(at)}});end(D.o.length)});return}
     if(u.pathname.endsWith('/m')&&q.method==='POST'){
       if(!R)return bad(404);const to=g('to'),from=g('from');
       if(to==='host'?!SEAT.test(from)||from==='h'&&g('k')!==R.hk:!own()||!SEAT.test(to))return bad(403);
       let b='';q.on('data',d=>{b+=d;if(b.length>8192)q.destroy()});
-      q.on('end',()=>{let m;try{m=JSON.parse(b)}catch{return bad(400)}R.t=Date.now();if(to==='host'){if(!R.q.some(x=>x.from===from&&x.id===m.id)){R.n=Math.max(R.n+1,Date.now());const x={n:R.n,from,id:m.id,v:m.v};R.q.push(x);if(R.q.length>60)R.q.shift();for(const h of R.subs.host||[])send(h,x)}}else if(!R.box[to]||!(m.id<R.box[to].id)){R.box[to]=m;for(const h of R.subs[to]||[])send(h,m)}s.writeHead(204);s.end()});return}
+      q.on('end',()=>{let m;try{m=JSON.parse(b)}catch{return bad(400)}R.t=Date.now();if(to==='host'){if(!R.q.some(x=>x.from===from&&x.id===m.id)){R.n=Math.max(R.n+1,Date.now());const x={n:R.n,from,id:m.id,v:m.v};R.q.push(x);if(R.q.length>60)R.q.shift();for(const h of R.subs.host||[])send(h,x)}}else if(m.e){/* عابرة: مثل الوقت، توصل وما تنحفظ */for(const h of R.subs[to]||[])send(h,m)}else if(!R.box[to]||!(m.id<R.box[to].id)){R.box[to]=m;if(R.d?.from===to&&R.d.g!==m.id)R.d=null;for(const h of R.subs[to]||[])send(h,m)}s.writeHead(204);s.end()});return}
     return bad(404)}
   let p;try{p=path.normalize(path.join(ROOT,decodeURIComponent(u.pathname)))}catch{return bad(400)}
   if(p!==ROOT&&!p.startsWith(ROOT+path.sep))return bad(403);if(u.pathname.endsWith('/'))p=path.join(p,'index.html');

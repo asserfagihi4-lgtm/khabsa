@@ -19,6 +19,8 @@ bid:{bg:'#2c0a0d,#8a2a2f',d:2400,h:()=>`<div class="e-rg"></div><svg class="e-gv
 code:{bg:'#071d1c,#1c5752',d:2400,h:l=>`<div class="e-lt">${N(l?40:84,i=>`<b style="--i:${R(0,9).toFixed(1)}">${'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'[Math.random()*28|0]}</b>`)}</div>`,s:[[60,'roll'],[1000,'bell']]},
 /* ستارة المسرح */
 act:{bg:'',d:2600,h:()=>'<div class="e-cu a"></div><div class="e-cu b"></div><div class="e-pl"></div>',s:[[100,'roll'],[1250,'whoosh'],[1300,'clap']]},
+/* ورقة بيضا وقلم يخط عليها */
+sketch:{bg:'#0f3a3a,#1f8a7a',d:2500,h:()=>'<div class="e-pp"><svg viewBox="0 0 400 300" aria-hidden="true"><path class="k" d="M24 236C60 150 84 128 112 172s34 78 62 14 36-128 78-96-6 112 34 96 52-60 92-76" pathLength="1"/><path class="k b" d="M30 268c90-14 230-18 344-8" pathLength="1"/></svg></div><div class="e-pc"></div>',s:[[80,'whoosh'],[420,'roll'],[1150,'bell']]},
 /* بلاطات تطيح وتكشف */
 hide:{bg:'',d:2500,h:()=>`<div class="e-tl">${N(24,i=>`<div style="--i:${R(0,10).toFixed(1)};--r:${R(-50,50)|0}deg"><b>؟</b></div>`)}</div>`,s:[[80,'whoosh'],[1100,'whoosh'],[1500,'hit']]},
 /* فكرتين تتصادم */
