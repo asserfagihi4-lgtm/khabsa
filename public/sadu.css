@@ -1,0 +1,53 @@
+/* ثيم السدو: النقوش منسوجة في sadu.py، والأرضية شفافة فتاخذ لون كل لعبة من --band */
+[data-th=majlis]{--sw:30px;--sp:calc(var(--sw)*1.5484);--nh:30px;--fr:url(sadu/f.webp);--wl:#ecdcbfd0}
+[data-th=majlis].tv{--sw:calc(var(--v)*2.9);--nh:calc(var(--v)*2.3)}
+/* الأرضية: صوف وضو دافي من فوق */
+[data-th=majlis] #sky,[data-th=majlis] .wd:has(.board) #sky,[data-th=majlis] .wd:has(.fin) #sky{background:radial-gradient(90% 75% at 50% 38%,#fff6,#0000 70%),radial-gradient(120% 110% at 50% 45%,#0000 60%,#6b3a1b3d),url(sadu/w.webp) 0 0/160px,var(--bg)}
+/* البساطين على الجنب */
+[data-th=majlis] body:not(.phone) #sky::before,[data-th=majlis] body:not(.phone) #sky::after{width:var(--sw);bottom:calc(var(--sp)*-1);background:url(sadu/v.webp) 0 0/var(--sw) var(--sp) repeat-y,var(--band);box-shadow:0 0 14px #2a1a1480;animation:sadu2 9s linear infinite!important;transition:background-color .4s}
+[data-th=majlis] body:not(.phone) #sky::after{animation-direction:reverse!important;top:calc(var(--sp)*-1);bottom:0;animation-name:sadu3!important}
+@keyframes sadu2{to{transform:translateY(calc(var(--sp)*-1))}}@keyframes sadu3{from{transform:translateY(var(--sp))}to{transform:none}}
+/* الشريط العلوي: بيت شعر، تحته نقش وهدب */
+[data-th=majlis] nav{background:url(sadu/w.webp) 0 0/160px,linear-gradient(#0003,#0000 60%),var(--band);padding-bottom:calc(var(--nh) + 8px)}
+[data-th=majlis].tv nav{padding-block:.8vh calc(var(--nh) + .8vh)}
+[data-th=majlis] nav::after{height:var(--nh);background:url(sadu/n.webp) center/auto 100% repeat-x,var(--band);box-shadow:0 3px 8px #2a1a1466}
+[data-th=majlis] nav::before{content:"";position:absolute;inset:100% 0 auto;height:calc(var(--nh)*.62);background:url(sadu/e.webp) center/auto 100% repeat-x;transform-origin:50% 0;animation:hdb 3.6s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
+@keyframes hdb{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
+[data-th=majlis] nav b{text-shadow:0 3px 0 #0005}
+/* الستارة بين الشاشات */
+[data-th=majlis] #wipe{background:var(--fr) center/calc(max(30vw,300px)) auto,var(--band);box-shadow:0 10px 30px #0008}
+/* كروت الألعاب */
+[data-th=majlis] .tile{background:url(sadu/w.webp) 0 0/160px,var(--pn);border-color:#4a2a18;box-shadow:0 0 0 2px #e2a93b inset,0 6px 0 #a87b46,0 12px 16px #4a2a1838!important}
+[data-th=majlis] .tile span{--th:calc(1em*.42);background:url(sadu/t.webp) center 0/auto var(--th) repeat-x;padding-top:calc(var(--th) + 5px);margin-inline:-6px}
+[data-th=majlis] .tile.rnd{background:radial-gradient(#0000 45%,#0006),var(--fr) center/auto 62%,var(--band)}
+[data-th=majlis] .tile.rnd span{background:var(--band);justify-self:center;margin:0;padding:.35em .8em .45em;border:3px solid #f5ead4;border-radius:6px;box-shadow:0 0 0 4px var(--dk)}
+[data-th=majlis] .grps h3{color:var(--yt)}
+/* النقاط */
+[data-th=majlis] #hud{position:relative;z-index:2;background:url(sadu/w.webp) 0 0/160px,var(--dk)}
+[data-th=majlis] #hud::before{content:"";position:absolute;inset:auto 0 100%;height:calc(var(--nh)*.4);background:url(sadu/t.webp) center/auto 100% repeat-x;pointer-events:none}
+[data-th=majlis] #mid{background:url(sadu/w.webp) 0 0/160px,var(--band);border-inline:3px solid #e2a93b}
+[data-th=majlis] .tm i{border-radius:4px;box-shadow:inset 0 0 0 2px #f5ead466}
+/* أزرار الفريقين */
+[data-th=majlis] .buzz button{border:0;background-image:url(sadu/t.webp),url(sadu/t.webp);background-position:center top,center bottom;background-size:auto max(12px,16%),auto max(12px,16%);background-repeat:repeat-x}
+/* الصورة الكبيرة */
+[data-th=majlis] .shot{box-shadow:0 0 0 4px #e2a93b,0 0 0 9px var(--dk),0 18px 30px #4a2a1855}
+[data-th=majlis] .rules li::before{border-radius:0!important;transform:rotate(45deg)}
+/* المواجهة واللوبي */
+[data-th=majlis] .vsd{background:var(--fr) center/max(24vw,260px) auto,var(--o)}[data-th=majlis] .vsd.t1{background:var(--fr) center/max(24vw,260px) auto,var(--c)}
+/* البداية: بساط ودلة */
+[data-th=majlis] body:not(.phone):has(.home)::after{content:"";position:fixed;inset:auto 0 0;height:calc(var(--sw)*2.1);z-index:-1;background:url(sadu/n.webp) 0 0/auto 62% repeat-x,url(sadu/t.webp) 0 100%/auto 38% repeat-x,var(--band);box-shadow:0 -6px 18px #2a1a1455}
+[data-th=majlis] .home h1{text-shadow:0 .035em 0 #f7ecd8,0 .06em 0 #e2a93b}
+@media(max-width:760px){[data-th=majlis] nav::before{height:14px}[data-th=majlis]{--nh:22px}[data-th=majlis] body:not(.phone):has(.home)::after{display:none}}
+.lite[data-th=majlis] nav::before,.lite[data-th=majlis] body #sky::before,.lite[data-th=majlis] body #sky::after{animation:none!important;filter:none}
+@media(prefers-reduced-motion:reduce){[data-th=majlis] body #sky::before,[data-th=majlis] body #sky::after,[data-th=majlis] nav::before{animation:none!important}}
+/* الدلة والفناجيل فوق البساط */
+.tv[data-th=majlis] body:not(.phone):has(.home)::before{content:"";position:fixed;right:7vw;bottom:calc(var(--sw)*2.02);width:calc(var(--v)*17);aspect-ratio:7/5;z-index:0;pointer-events:none;background:url(sadu/dallah.svg) center bottom/contain no-repeat;transform-origin:60% 100%;animation:dlh 5s ease-in-out infinite}
+@keyframes dlh{0%,70%,100%{transform:none}78%{transform:rotate(-7deg)}88%{transform:rotate(-7deg)}}
+.lite[data-th=majlis] body::before{animation:none!important}
+[data-th=majlis].tv nav{padding-block:.4vh calc(var(--nh) + .4vh)}
+/* مسافة تحت الهدب وفوق شريط النقاط */
+[data-th=majlis].tv #stage{padding-block:calc(var(--v)*1.7) calc(var(--v)*1.2)}
+/* تحدي العوايل له شكله */
+[data-th=majlis] body[data-g=feud] nav::before,[data-th=majlis] body[data-g=feud] #hud::before{display:none}
+[data-th=majlis].tv #stage[data-has~=duel]{width:92.4vw}
+[data-th=majlis].tv .fin{min-height:calc((100vh - var(--v)*17.5)*var(--fk,1))}
