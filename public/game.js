@@ -139,8 +139,8 @@ const ASK={
   draw:(p,t)=>live(`<div class="pad"><header><div><small>ارسم</small><b>${esc(p.big)}</b></div><span id="pt" role="timer" aria-label="الوقت الباقي"></span></header><div class="skb"><canvas id="bd" aria-label="لوح الرسم"></canvas></div>${inkBar()}<div class="row"><button class="main" data-v="1">عرفوها</button><button data-v="">غيّرها</button></div></div>`,t,
     /* تغيير الكلمة يبي ضغطتين، عشان ما تضيع الرسمة بالغلط */
     (v,d,b)=>{if(!v&&!b?.dataset.s){b.dataset.s=1;b.textContent='متأكد؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='غيّرها'}},2200);return}ink?.push();d(v)},
-    ()=>{document.body.classList.add('dr');const P=ink=inkOn(stage,$('#bd'),{send:(s,o)=>Net.ink(...inkTo,{g:p.id,s,o})});let left=null,run=false;
-      const f=()=>{const e=$('#pt');if(!e||P!==ink)return clearInterval(iv);if(left!==null){e.textContent=Math.max(0,Math.ceil(left));e.classList.toggle('low',left<=10);e.classList.toggle('off',!run)}if(run)left-=.25},iv=setInterval(f,250);
+    ()=>{document.body.classList.add('dr');const P=ink=inkOn(stage,$('#bd'),{send:(s,o)=>Net.ink(...inkTo,{g:p.id,s,o})});let left=p.left??null,run=!!p.run;
+      const f=()=>{const e=$('#pt');if(!e||P!==ink)return clearInterval(iv);if(left!==null){e.textContent=Math.max(0,Math.ceil(left));e.classList.toggle('low',left<=10);e.classList.toggle('off',!run)}if(run)left-=.25},iv=setInterval(f,250);f();
       inkIn=m=>{if(m.d?.g===p.id)P.restore(m.d.o);if(m.e?.g===p.id){left=m.e.left;run=m.e.run;f()}}}),
   buzz:(p,t)=>wait(`<div class="c"><p class="note">${esc(p.ttl||'عرفت العبارة؟')}</p><button class="bz bzr c${t}" data-v="1" aria-label="اضغط"><i></i></button><p class="note">${esc(p.name||'')}</p></div>`,t).then(v=>{try{navigator.vibrate?.([80,40,160])}catch{}show2('bell');return v})};
 const clean=(p,v)=>{if(p.kind==='text')return String(v??'').slice(0,40);if(p.kind==='num')return Number.isInteger(v)&&v>=0&&v<1e9?v:+p.val||0;if(p.kind==='pick')return Math.min(p.o.length-1,Math.max(0,v|0))||0;if(p.kind==='split'){const a=p.o.map((_,i)=>Math.max(0,Array.isArray(v)?v[i]|0:0));return a.reduce((x,y)=>x+y,0)<=p.total?a:p.o.map(()=>0)}return v?'1':''};
@@ -284,7 +284,7 @@ async sketch(){
       const msg=(h,c='')=>{const e=$('#skm');if(e){e.innerHTML=h;e.className='skm '+(h?'on ':'')+c}},btn=v=>stage.querySelectorAll('.sk .row [data-v]').forEach(b=>b.disabled=!v);
       const tick=()=>{if(T&&word)Net.hint(s,{g:id,left:T.left,run:T.run})};
       const next=()=>{if(!alive())return;busy=true;word='';opts=three();B?.flush();B=new Board($('#bd'),{live:true,pen:$('#pn'),w:q});$('#pn').classList.remove('on');$('#skl').textContent='يرسم';btn(0);if(!off)msg(`<b>${esc(p)}</b><span>يختار كلمة</span>`,'dots');id=put(t,k,{kind:'word',o:opts});tell('')};
-      const go=i=>{word=opts[i];pts=i+1;id=put(t,k,{kind:'draw',big:word});busy=false;msg('');btn(1);$('#skl').textContent='كلمة '+PT[i];tell(word);tick()};
+      const go=i=>{word=opts[i];pts=i+1;id=put(t,k,{kind:'draw',big:word,left:T?Math.round(T.left):0,run:!!T?.run});busy=false;msg('');btn(1);$('#skl').textContent='كلمة '+PT[i];tell(word);tick()};
       /* الوقت يوقف لحظة نكشف الكلمة، ويكمل مع اللي بعدها */
       const done=(h,c)=>{busy=true;btn(0);const w=T?.run;if(T)T.run=false;msg(h,c);setTimeout(()=>{if(!alive())return;if(T&&w&&!off)T.run=true;next()},1300)};
       await count('ارسم!');
@@ -293,7 +293,7 @@ async sketch(){
         else{snd('no');done(`<span>كانت</span><b>${esc(word)}</b>`)}},
       d=>{Net.cb=m=>{if(m.from!==s||!alive())return;
           if(m.d){if(m.d.g===id&&word)B.feed(m.d.s,m.d.o);return}
-          if('up'in m){off=!m.up;if(T)T.run=!off;if(off)msg(`<span>انقطع جوال ${esc(p)}. إذا ما رجع لحاله يصور الباركود</span>${Net.qr(s)}`,'lost');else msg(word?'':`<b>${esc(p)}</b><span>يختار كلمة</span>`,word?'':'dots');return}
+          if('up'in m){off=!m.up;if(m.up)setTimeout(tick,1200);if(T)T.run=!off;if(off)msg(`<span>انقطع جوال ${esc(p)}. إذا ما رجع لحاله يصور الباركود</span>${Net.qr(s)}`,'lost');else msg(word?'':`<b>${esc(p)}</b><span>يختار كلمة</span>`,word?'':'dots');return}
           if(m.id!==id)return;if(!word){const i=+m.v;if(i>=0&&i<3)go(i)}else if(!busy)cur?.(m.v?'ok':'no')};
         startT(SEC,()=>d('time'));next();
         iv=setInterval(()=>{if(!alive())return clearInterval(iv);const x=`${T?.run}|${T&&Math.floor(T.left/4)}`;if(x!==seen){seen=x;tick()}},300)});
