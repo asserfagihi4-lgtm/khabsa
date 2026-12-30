@@ -148,7 +148,7 @@ const add=(t,n)=>{g[t]+=n;snd(n?'ok':'no');bar();if(n)good(t);else bad(t);if(n){
 /* ───── الألعاب ───── */
 const PLAY={
 async race(){
-  const mk=(d,lv)=>{if(d.gen)return sums();const id='r:'+d.n,all=d.d.split('|').map(x=>{const[f,a]=x.split('=');return d.dir?{img:`${d.dir}/${f}.${d.dir==='img'?'webp':'svg'}`,a,f,id}:{q:f,a,f,id}});if(WIKI[d.n]&&wikiBad<4)for(const y of WIKI[d.n].split('|')){const[w,a]=y.split('=');all.push({w,a,f:'w'+w,id})}const pool=lv?all.filter(x=>lvOf(d.n,x.a)===lv):all;let u=S.used[id]||[],l=pool.filter(x=>!u.includes(x.f));if(!l.length){const k=new Set(pool.map(x=>x.f));S.used[id]=u.filter(f=>!k.has(f));l=pool}return shuf(l)};
+  const mk=(d,lv)=>{if(d.gen)return sums();const id='r:'+d.n,all=d.d.split('|').map(x=>{const[f,a]=x.split('=');return d.dir?{img:`${d.dir}/${f}.${d.dir==='img'?'webp':'svg'}`,a,f,id}:{q:f,a,f,id}});if(WIKI[d.n]&&wikiBad<4)for(const y of WIKI[d.n].split('|')){const[w,a]=y.split('=');all.push({w,a,f:'w'+w,id})}let pool=lv?all.filter(x=>lvOf(d.n,x.a)===lv):all;if(!pool.length)pool=all;let u=S.used[id]||[],l=pool.filter(x=>!u.includes(x.f));if(!l.length){const k=new Set(pool.map(x=>x.f));S.used[id]=u.filter(f=>!k.has(f));l=pool}return shuf(l)};
   const seen=x=>{if(!x.id)return;const u=S.used[x.id]??=[];if(!u.includes(x.f)){u.push(x.f);save()}};
   const cov=d=>d.cover==='sa'?'flags/sa.svg':`img/${d.cover}.webp`;
   let played=[];
