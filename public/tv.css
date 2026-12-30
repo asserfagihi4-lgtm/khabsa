@@ -70,7 +70,7 @@
 [data-th=majlis].tv nav{padding-bottom:calc(28px + 1vh)}
 /* الصور الطولية: خلفية مموهة من نفس الصورة بدل السواد */
 .tv .frame{overflow:hidden}.tv .frame canvas{position:relative}
-.tv .frame canvas.bk{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:bkin .4s both}@keyframes bkin{from{opacity:0}}
+.tv .frame canvas.bk{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tv .frame .ansr{z-index:2}
 [data-th=cinema].tv .home h1{line-height:1.45;font-size:min(24vh,14vw)!important}
 [data-th=studio] #stage .opt.yes{background:linear-gradient(#ffe694,#ffb91f)}
