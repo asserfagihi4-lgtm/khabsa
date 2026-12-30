@@ -18,3 +18,4 @@
 @keyframes e-ra{0%{transform:translateX(90vw) rotate(60deg)}22%,42%{transform:translateX(25vw) rotate(6deg)}56%,100%{transform:translateX(0) scale(0)}}@keyframes e-rb{0%{transform:translateX(-90vw) rotate(-60deg)}22%,42%{transform:translateX(-25vw) rotate(-6deg)}56%,100%{transform:translateX(0) scale(0)}}
 .e-ps{position:absolute;inset:0;display:grid;place-items:center;font:900 16vw/1 var(--fd);color:#ffd257;animation:e-pp 1.15s .3s}@keyframes e-pp{0%{transform:scale(0) rotate(-180deg)}35%,75%{transform:none}100%{transform:scale(0)}}
 .e-rr{position:absolute;top:50%;left:50%;width:20vw;height:20vw;margin:-10vw;border-radius:50%;border:1.2vw solid #ffd257;animation:e-rg .7s 1.08s}
+@media(min-width:761px){body[data-g=reb] .lvs{grid-template-columns:repeat(3,1fr)}}
