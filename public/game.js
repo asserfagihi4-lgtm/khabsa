@@ -16,6 +16,12 @@ const idle=()=>{for(const t of[0,1])for(let k=0;k<cnt(t);k++)put(t,k,{kind:'idle
 const isPhone=/^#[hj]-/.test(location.hash);
 function audio(){try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().then(()=>bar());if(!isPhone)Music.start(ac)}catch{}}
 function snd(k){if(S.mute)return;try{audio();if(ac.state!=='running')return;const m={tap:[[520,.05]],ok:[[660,.09],[990,.16]],no:[[170,.3]],tick:[[900,.03]],end:[[240,.2],[160,.45]],hit:[[90,.12],[60,.3]],boo:[[300,.14],[240,.14],[180,.35]],cnt:[[440,.12]],go:[[880,.3]],roll:[[1200,.02]],win:[[523,.12],[659,.12],[784,.12],[1046,.35]]}[k];let t=ac.currentTime;for(const[f,d]of m){const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.06,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);t+=d}}catch{}}
+/* أصوات المسابقة: تصفيق، طبلة، جرس، غلط */
+function show2(k){if(S.mute)return;try{audio();if(ac.state!=='running')return;const t0=ac.currentTime,N=(at,d,v,f,q=1)=>{const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const o=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();o.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;o.connect(l).connect(g).connect(ac.destination);o.start(t0+at)},O=(at,d,v,f,ty,f2)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t0+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+at+d);g.gain.setValueAtTime(v,t0+at);g.gain.exponentialRampToValueAtTime(.001,t0+at+d);o.connect(g).connect(ac.destination);o.start(t0+at);o.stop(t0+at+d)};
+  if(k==='clap')for(let i=0;i<70;i++){const a=Math.random()*1.7;N(a,.05,.22*(1-a/2.4),900+Math.random()*1400,1.2)}
+  if(k==='roll')for(let i=0;i<20;i++)N(i*.042,.06,.1+i*.016,190,.8);
+  if(k==='bell'){O(0,.9,.16,1244,'sine');O(0,.7,.1,1866,'sine');O(0,.12,.2,120,'triangle',50)}
+  if(k==='wrong'){O(0,.65,.13,150,'sawtooth',88);O(0,.65,.09,104,'square',70)}}catch{}}
 let title='';
 function bar(){const h=$('#hud');h.hidden=!S.on;if(S.on){const v=t=>g?g[t]:S.t[t].w;if(!$('#h0'))h.innerHTML=`<div class="tm" id="h0"><b></b><i></i></div><div id="mid"></div><div class="tm" id="h1"><b></b><i></i></div>`;for(const t of[0,1]){$(`#h${t} b`).textContent=S.t[t].n;$(`#h${t} i`).textContent=v(t)}$('#mid').textContent=g?title:'خبصة'}$('#exit').hidden=!g;const live=ac?.state==='running';$('#snd').textContent=!live?'شغّل الصوت':S.mute?'الصوت مقفل':'الصوت شغال';$('#snd').classList.toggle('ask',!live);$('#mus').textContent=S.nomus?'الموسيقى مقفلة':'الموسيقى';$('#mus').classList.toggle('offb',!!S.nomus);$('#crb').classList.toggle('offb',!!S.nocrt);document.body.classList.toggle('crt',!S.nocrt&&!isPhone);Music.on=!S.nomus;Music.vol()}
 function show(h,t){stopT();keyFn=null;cur=null;hx=null;stage.onclick=null;stage.oninput=null;$('#cd').className='';stage.innerHTML=h;const o=document.body.dataset.t;if(t===0||t===1)document.body.dataset.t=t;else delete document.body.dataset.t;bar();World.avatars();scrollTo(0,0);stage.querySelector('[autofocus]')?.focus({preventScroll:true})}
@@ -105,7 +111,7 @@ const ASK={
   split:(p,t)=>split(p.q,p.o,p.total,p.step,p.unit,p.sec,t),
   show:(p,t)=>wait(`<div class="c"><p class="note">${esc(p.ttl)}</p><p class="big fit">${esc(p.big)}</p><p class="note">${esc(p.sub||'')}</p><button class="main" data-v="1">${esc(p.btn||'شفتها')}</button></div>`,t),
   act:(p,t)=>wait(`<div class="c"><p class="note">مثّلها بدون كلام</p><p class="big fit">${esc(p.big)}</p><div class="row"><button class="main" data-v="1">عرفوها</button><button data-v="">أجّلها</button></div></div>`,t),
-  buzz:(p,t)=>wait(`<div class="c"><p class="note">${esc(p.ttl||'عرفت العبارة؟')}</p><button class="bz c${t}" data-v="1">اضغط</button></div>`,t)};
+  buzz:(p,t)=>wait(`<div class="c"><p class="note">${esc(p.ttl||'عرفت العبارة؟')}</p><button class="bz bzr c${t}" data-v="1" aria-label="اضغط"><i></i></button><p class="note">${esc(p.name||'')}</p></div>`,t).then(v=>{try{navigator.vibrate?.([80,40,160])}catch{}show2('bell');return v})};
 const clean=(p,v)=>{if(p.kind==='text')return String(v??'').slice(0,40);if(p.kind==='num')return Number.isInteger(v)&&v>=0&&v<1e9?v:+p.val||0;if(p.kind==='pick')return Math.min(p.o.length-1,Math.max(0,v|0))||0;if(p.kind==='split'){const a=p.o.map((_,i)=>Math.max(0,Array.isArray(v)?v[i]|0:0));return a.reduce((x,y)=>x+y,0)<=p.total?a:p.o.map(()=>0)}return v?'1':''};
 const seatCard=(t,k,st)=>`<div class="seat t${t}"><b>${esc(pl(t,k))}</b>${st==='ok'?`<div class="okk"><canvas class="av" data-g="${t}-${k%cnt(t)}-1"></canvas>وصل</div>`:Net.on[seat(t,k)]?`<div class="okk wt"><canvas class="av" data-g="${t}-${k%cnt(t)}-0"></canvas>يجاوب…</div>`:Net.qr(seat(t,k))}<small>${st==='ok'?'جاوب من جواله':Net.on[seat(t,k)]?'السؤال على جواله':'صوّر الباركود بجوالك'}</small>`;
 const roomNote=()=>Net.mode==='room'?'<p class="note">داخل Claude: الجوال لازم يكون مسجل دخول ومشاركة معه الصفحة</p>':'';
@@ -134,7 +140,7 @@ const all=async(txt,t,b='كملوا')=>{const v=await wait(`<div class="c">${txt
 /* الذاكرة: كل سؤال طلع ما يرجع إلا إذا خلصت قائمته كلها */
 function draw(id,arr,n){let u=(S.used[id]||[]).filter(i=>i<arr.length),free=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))),k=free.slice(0,n);if(k.length<n){u=[...k];const m=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))).slice(0,n-k.length);k=[...k,...m];u=[]}S.used[id]=[...u,...k];save();return k.map(i=>arr[i])}
 const deckLen=d=>d.gen?0:d.d.split('|').length+(WIKI[d.n]?WIKI[d.n].split('|').length:0);
-const BANK={hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK,fd_dawri:FEUD.dawri,fd_thaqafa:FEUD.thaqafa,fd_yom:FEUD.yom};
+const BANK={hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK,...Object.fromEntries(Object.entries(FEUD).map(([k,v])=>['fd_'+k,v]))};
 const bankSize=()=>Object.values(BANK).reduce((a,x)=>a+x.length,0)+DECKS.reduce((a,d)=>a+deckLen(d),0);
 const bankUsed=()=>Object.values(S.used).reduce((a,x)=>a+x.length,0);
 const sums=()=>Array.from({length:60},()=>{const r=n=>1+Math.random()*n|0,k=r(4);if(k===1){const a=10+r(80),b=5+r(40);return[`${a} + ${b}`,a+b]}if(k===2){const a=30+r(60),b=r(28);return[`${a} − ${b}`,a-b]}if(k===3){const a=1+r(11),b=1+r(11);return[`${a} × ${b}`,a*b]}const b=1+r(9),c=1+r(9);return[`${b*c} ÷ ${b}`,c]}).map(([a,b])=>({q:a,a:String(b),ltr:1}));
@@ -307,22 +313,25 @@ async risk(){
 async feud(){
   const LG='<div class="flg" aria-hidden="true"><i>تحدي</i><b>العوايل</b></div>',XS='<svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32"/></svg>';
   const pk=await wait(`<div class="c wf">${LG}<h2>وش تبون الأسئلة عنه؟</h2><div class="lvs">${[...Object.entries(FPK),['mix','مشكّل']].map(([k,n])=>`<button data-v="${k}" class="lv"><b>${n}</b></button>`).join('')}</div><p class="note">نقاط الأجوبة تقديرية منا، مو استبيان</p></div>`,null);
-  const get=(k,n)=>draw('fd_'+k,FEUD[k],n),qs=pk==='mix'?shuf([...get('dawri',2),...get('thaqafa',1),...get('yom',1)]):get(pk,4);
+  const get=(k,n)=>draw('fd_'+k,FEUD[k],n),mixed=n=>shuf(Object.keys(FEUD)).slice(0,n).flatMap(k=>get(k,1)),qs=pk==='mix'?mixed(4):get(pk,4);
+  const parse=x=>{const [q,...l]=x.split('|');return[q,l.map(x=>{const[n,p]=x.split(':'),al=n.split('/');return{n:al[0],al:al.map(norm),p:+p}}).sort((a,b)=>b.p-a.p)]};
+  const find=(A,v)=>{const a=norm(v);let i=A.findIndex(y=>y.al.includes(a));return i<0?A.findIndex(y=>y.al.some(z=>near(a,z))):i};
   const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<4)return false;if(a.includes(b)||b.includes(a))return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}}return e+(a.length-i)+(b.length-j)<=1};
   for(let r=0;r<4;r++){
-    const [q,...l]=qs[r].split('|'),A=l.map(x=>{const[n,p]=x.split(':'),al=n.split('/');return{n:al[0],al:al.map(norm),p:+p}}).sort((a,b)=>b.p-a.p),mu=[1,1,2,3][r],open=new Set();let bank=0,X=0,nw=-1;
+    const [q,A]=parse(qs[r]),mu=[1,1,2,3][r],open=new Set();let bank=0,X=0,nw=-1;
     const half=Math.ceil(A.length/2);
     const view=(mid='',bad=0)=>`<div class="c wf"><div class="wt"><div class="wk"><small>النقاط${mu>1?' ×'+mu:''}</small><b>${bank*mu}</b></div><h2>${q}</h2><div class="wx" role="img" aria-label="${X} أغلاط">${[0,1,2].map(i=>`<i class="${i<X?'on':''}">${XS}</i>`).join('')}</div></div>
       <div class="wb" style="--r:${half}">${A.map((a,i)=>open.has(i)?`<div class="wa on ${i===nw?'nw':''}"><span>${a.n}</span><b>${a.p}</b></div>`:`<div class="wa"><em>${i+1}</em></div>`).join('')}</div><div class="wm">${mid}</div>${bad?`<div class="wbad" aria-hidden="true">${XS.repeat(bad)}</div>`:''}</div>`;
     const ext=()=>[...A.map((a,i)=>['a'+i,`${a.n} (${a.p})`]).filter((_,i)=>!open.has(i)),['x','مو موجود','c0']];
-    const guess=(t,who,sec,msg)=>live(view(`<div class="wg">${CLK}<div><h3>${esc(who)}</h3><p class="note" id="er">${msg}</p></div><form class="ans"><input id="a" maxlength="40" autocomplete="off" autofocus placeholder="اكتبوا الجواب" aria-label="الجواب"><button class="main" data-v="go">جاوبوا</button></form></div>`),t,(v,d)=>{if(v[0]==='a')return d(+v.slice(1));if(v==='x')return d(-1);const a=norm($('#a').value);if(!a)return;let i=A.findIndex(y=>y.al.includes(a));if(i<0)i=A.findIndex(y=>y.al.some(z=>near(a,z)));if(open.has(i)){$('#er').textContent='هذا انقال، هاتوا غيره';$('#a').value='';return}d(i)},d=>{tell('',ext());startT(sec,()=>d(-1))});
-    const reveal=async i=>{open.add(i);bank+=A[i].p;nw=i;show(view(),+document.body.dataset.t);snd('ok');const e=$('.wa.nw')?.getBoundingClientRect();if(e)burst(e.left+e.width/2,e.top+e.height/2,['#ffd257','#fff','#1f9d63'],30);await sleep(1300);nw=-1};
-    const miss=async n=>{show(view('',n),+document.body.dataset.t);snd('no');setTimeout(()=>snd('boo'),160);await sleep(1300)};
+    const guess=(t,who,sec,msg)=>live(view(`<div class="wg">${CLK}<div><h3>${esc(who)}</h3><p class="note" id="er">${msg}</p></div><form class="ans"><input id="a" maxlength="40" autocomplete="off" autofocus placeholder="اكتبوا الجواب" aria-label="الجواب"><button class="main" data-v="go">جاوبوا</button></form></div>`),t,(v,d)=>{if(v[0]==='a')return d(+v.slice(1));if(v==='x')return d(-1);const a=norm($('#a').value);if(!a)return;const i=find(A,a);if(open.has(i)){$('#er').textContent='هذا انقال، هاتوا غيره';$('#a').value='';return}d(i)},d=>{tell('',ext());startT(sec,()=>d(-1))});
+    const reveal=async i=>{await drum();open.add(i);bank+=A[i].p;nw=i;show(view(),+document.body.dataset.t);snd('ok');show2('clap');const e=$('.wa.nw')?.getBoundingClientRect();if(e)burst(e.left+e.width/2,e.top+e.height/2,['#ffd257','#fff','#1f9d63'],30);await sleep(1300);nw=-1};
+    const miss=async n=>{await drum();show(view('',n),+document.body.dataset.t);show2('wrong');await sleep(1300)};
+    const drum=async()=>{show(view('<div class="wdr" role="status"><i></i><i></i><i></i></div>'),+document.body.dataset.t);show2('roll');await sleep(900)};
     await all(`${LG}<p class="note">الجولة ${r+1} من 4${mu>1?`، والنقاط ×${mu}`:''}</p><h2>${esc(pl(0,r))} ضد ${esc(pl(1,r))}</h2><p class="note">قربوا من بعض، والأيادي على الأزرار</p>`,null,'اعرضوا السؤال');
     /* المواجهة */
     let own=null,t0=0;
     for(let z=0;z<3&&own===null;z++){
-      const k=r+z;let t=await live(view(`<div class="buzz"><button data-v="0">${esc(pl(0,k))}</button><button data-v="1">${esc(pl(1,k))}</button></div>`),null,(v,d)=>d(+v),d=>{buzzOn(d,k,'أول واحد يضغط يجاوب')});Net.cb=null;idle();snd('hit');t0=t;
+      const k=r+z;let t=await live(view(`<div class="buzz"><button data-v="0">${esc(pl(0,k))}</button><button data-v="1">${esc(pl(1,k))}</button></div>`),null,(v,d)=>d(+v),d=>{buzzOn(d,k,'أول واحد يضغط يجاوب')});Net.cb=null;idle();show2('bell');shout(esc(pl(t,k)),TC[t],1);show(view(),t);await sleep(1150);t0=t;
       const a=await guess(t,pl(t,k),10,'ضغط أول، جاوب بسرعة');if(a>=0)await reveal(a);else await miss(1);
       if(a===0||open.size===A.length){own=t;break}
       const b=await guess(1-t,pl(1-t,k),10,a>=0?'جيب جواب أعلى منه':'فرصتك الحين');if(b>=0)await reveal(b);else await miss(1);
@@ -335,8 +344,26 @@ async feud(){
     if(X>=3){const i=await guess(1-ct,S.t[1-ct].n,25,`تشاوروا، وجواب واحد يسرق ${bank*mu} نقطة`);if(i>=0){w=1-ct;await reveal(i);shout('سرقوها!',TC[w],1)}else await miss(1)}
     const won=bank*mu;add(w,won);
     for(let i=A.length-1;i>=0;i--)if(!open.has(i)){open.add(i);nw=i;show(view(),w);snd('tap');await sleep(750)}nw=-1;
-    await wait(view(`<h3>${tn(w)} أخذوا ${won} نقطة</h3><button class="main" data-v="1" autofocus>${r<3?'الجولة الجاية':'النتيجة'}</button>`),w);
+    await wait(view(`<h3>${tn(w)} أخذوا ${won} نقطة</h3><button class="main" data-v="1" autofocus>${r<3?'الجولة الجاية':'كملوا'}</button>`),w);
   }
+  /* الجولة السريعة: لاعبين من الفريق الأعلى، 5 أسئلة، والهدف 150 */
+  if(g[0]===g[1])return;
+  const w=g[0]>g[1]?0:1,GO=150,fq=(pk==='mix'?mixed(5):get(pk,5)).map(parse),res=[[],[]];
+  if(!await wait(`<div class="c wf">${LG}<h2>الجولة السريعة لـ ${tn(w)}</h2><p class="note">لاعبين، ونفس الـ5 أسئلة لكل واحد. إذا جمعوا ${GO} نقطة ياخذون نقطة زيادة في المباراة</p><div class="row"><button class="main" data-v="1">نلعبها</button><button data-v="">بدونها</button></div></div>`,w))return;
+  const tot=()=>res.flat().reduce((a,x)=>a+(x?.p||0),0);
+  const table=(o=99)=>`<div class="c wf"><div class="wt"><div class="wk"><small>المجموع</small><b>${tot()}</b></div><h2>الجولة السريعة</h2><div class="wk"><small>الهدف</small><b>${GO}</b></div></div><div class="wq">${fq.map(([q],i)=>`<p>${q}</p>${[0,1].map(k=>{const x=res[k][i];return`<span class="${x?.p?'ok':''}">${x?`${esc(x.n)}<b>${x.p}</b>`:''}</span>`}).join('')}`).join('')}</div>`;
+  for(let k=0;k<2;k++){
+    const who=pl(w,k);await all(`${LG}<h2>${esc(who)}، جاهز؟</h2><p class="note">${k?'نفس الأسئلة، بس لا تعيد جواب خويك. عندك 40 ثانية':`5 أسئلة في 30 ثانية. ${esc(pl(w,1))} يطلع برا أو يعطي الشاشة ظهره`}</p>`,w,'ابدأ');
+    let left=k?40:30;
+    for(let i=0;i<5;i++){
+      if(left<=0){res[k][i]={n:'خلص الوقت',p:0};continue}
+      const [q,A]=fq[i],used=k?A.findIndex(a=>a.n===res[0][i].n):-1;
+      const v=await live(`<div class="c wf"><p class="note">السؤال ${i+1} من 5، ${esc(who)}</p><h2 class="wfq">${q}</h2>${CLK}<form class="ans"><input id="a" maxlength="40" autocomplete="off" autofocus placeholder="اكتبوا الجواب" aria-label="الجواب"><button class="main" data-v="go">التالي</button></form><p class="note" id="er" role="status"></p><button data-v="x">باس</button></div>`,w,(v,d)=>{left=T?T.left:0;if(v[0]==='a')return d(+v.slice(1));if(v==='x')return d(-1);const a=$('#a').value.trim();if(!norm(a))return;const j=find(A,a);if(j>=0&&j===used){$('#er').textContent='خويك قالها، هات غيرها';$('#a').value='';return}d(j<0?a:j)},d=>{tell('',[...A.map((a,j)=>['a'+j,`${a.n} (${a.p})`]).filter((_,j)=>j!==used),['x','مو موجود أو باس','c0']]);startT(left,()=>{left=0;d(-1)},k?40:30)});
+      res[k][i]=typeof v==='number'&&v>=0?{n:A[v].n,p:A[v].p}:{n:typeof v==='string'?v:'—',p:0};show2(res[k][i].p?'bell':'wrong')}
+    const full=res[k];res[k]=[];for(let i=0;i<5;i++){res[k][i]=full[i];show(table()+'</div>',w);show2('roll');await sleep(650);if(full[i].p)snd('ok')}
+    const won=tot()>=GO;if(k&&won){S.t[w].w++;save();bar();show2('clap');shout('كفوووو!',TC[w],1);rain([TC[w],'#fff','#ffd257'])}
+    await wait(table()+`<div class="wm"><h3>${k?(won?`${tn(w)} أخذوا نقطة زيادة!`:`باقي لهم ${GO-tot()}، حظ أوفر`):`${esc(who)} جاب ${tot()}`}</h3><button class="main" data-v="1" autofocus>${k?'النتيجة':'اللاعب الثاني'}</button></div></div>`,w);
+    }
 }};
 /* توزيع القروش أو النسب */
 function split(q,op,total,step,unit,sec,t){
