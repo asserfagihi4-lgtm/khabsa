@@ -88,7 +88,7 @@ html[data-th=pixel] .c>*{animation-timing-function:cubic-bezier(.2,.8,.25,1)}htm
 html[data-th=pixel] .tile{background:#21144a}html[data-th=pixel] .tile span{padding-top:34px}
 html[data-th=pixel] .wd[data-t] #sky{box-shadow:none}
 /* الشاشات تدخل بنبضة خفيفة */
-html .c>*{animation-name:pop2;animation-duration:.55s}@keyframes pop2{from{opacity:0;transform:translateY(18px) scale(.985)}}
+html .c>*{animation-name:pop2;animation-duration:.55s}@keyframes pop2{from{opacity:0;transform:translateY(.7vh)}}
 html .hints .o{animation:opn .55s var(--spring)!important}@keyframes opn{from{opacity:0;transform:scale(.86)}}
 /* تحدي العوايل واجمعها */
 html[data-th] body[data-g=feud] :is(.wa,.wk,.wx i,.wq span){border-width:2px}html[data-th] body[data-g=feud] .wa{border-radius:var(--rd)}

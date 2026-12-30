@@ -111,6 +111,8 @@ function cmd(m){const v=m.v;if(!v)return;ack=m.id;snap();
   if(hx?.extra?.some(x=>x[0]===c))return cur?.(c);
   [...stage.querySelectorAll('[data-v]')].find(b=>b.dataset.v===c&&!b.disabled)?.click()}
 new MutationObserver(l=>{if(l.some(m=>!m.target.closest?.('#clk')))snap();if(l.some(m=>m.type==='childList'&&!m.target.closest?.('#clk,#rl')))fit()}).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','class']});
+/* نسخة جديدة على الموقع؟ الشاشة تحدّث نفسها، بس وهم مو وسط لعبة */
+if(!isPhone&&/^http/.test(location.protocol)){let ver='';const chk=async()=>{if(document.hidden)return;try{const v=(await fetch('game.js',{method:'HEAD',cache:'no-store'})).headers.get('etag');if(!v)return;ver||=v;if(v!==ver&&!g&&!document.fullscreenElement&&!document.body.classList.contains('vs')&&!stage.querySelector('.fin')&&!document.activeElement?.matches('input')){save();location.reload()}}catch{}};chk();setInterval(chk,45000);document.addEventListener('visibilitychange',chk)}
 Net.hostCb=m=>{if('up'in m){document.body.classList.toggle('hosted',m.up);skey='';if(!S.on)home();else if($('.lobs'))lobby();snap()}else cmd(m)};
 Net.byeCb=()=>{gen++;stopT();Music.on=false;Music.vol();document.body.classList.remove('lost');stage.innerHTML='<div class="c"><h2>اللعبة انفتحت في صفحة ثانية</h2><p class="note">عشان ما تتلخبط الجوالات، تشتغل من شاشة وحدة بس</p><button class="main" onclick="location.reload()">كمّلها هنا</button></div>'};
 const wait=(h,t)=>live(h,t,(v,d)=>d(v));

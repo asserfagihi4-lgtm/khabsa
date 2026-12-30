@@ -57,3 +57,6 @@ html .fw .nb{animation:wn .7s .1s cubic-bezier(.3,1.4,.5,1) both!important}@keyf
 .okk:has(.tk){align-content:center;gap:.35em}.okk.wt{animation:none}
 @media(max-width:760px){.pl .nb{--nc:34px}}
 html.tv .fin{min-height:0!important;align-content:center;gap:calc(var(--v)*2)}[data-th=studio] .fb .pix{color:#0a1440}
+/* سباق الصور: الصورة الجاية تحل مكان اللي قبلها بدون حركة ولا تغيّر حجم */
+html [data-has~=duel] .c>*,html [data-has~=duel] .nb{animation:none!important}html [data-has~=duel] .pl{transition:none}
+html.tv .hosted:not(.loc) .frame{height:calc((100vh - var(--v)*21)*var(--fk,1))}html.tv [data-has~=duel] .c>.note{min-height:1.45em}
