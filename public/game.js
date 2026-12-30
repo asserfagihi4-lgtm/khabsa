@@ -461,6 +461,8 @@ if(!isPhone){addEventListener('pointerdown',audio);addEventListener('keydown',()
   let it=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>document.body.classList.add('idle'),5000)};for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,wake);wake();
   let wl=null;const lock=()=>{if(document.visibilityState==='visible'&&(!wl||wl.released))navigator.wakeLock?.request('screen').then(x=>wl=x).catch(()=>{})};lock();document.addEventListener('visibilitychange',lock);addEventListener('pointerdown',lock)}
 let sure=0;$('#exit').onclick=()=>{if(Date.now()-sure<3000){sure=0;$('#exit').textContent='اللوحة';hub()}else{sure=Date.now();$('#exit').textContent='متأكدين؟ اضغطوا مرة ثانية';setTimeout(()=>$('#exit').textContent='اللوحة',3000)}};
+/* لو صورة مصغرة ما وصلت ناخذ الأصلية */
+addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'&&/\/th\//.test(m.src))m.src=m.src.replace('/th/','/img/')},true);
 /* وضع الجوال */
 async function phone(code,st){
   document.body.classList.add('phone');const t=+st[0];let cur=0;
