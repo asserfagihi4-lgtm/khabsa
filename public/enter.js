@@ -5,6 +5,8 @@ const coin='<i class="ecn"></i>';
 const thumbs=()=>[...new Set(DECKS.map(d=>d.cover))].filter(c=>c&&c!=='sa');
 const OK=new Set();
 const G={
+/* صورتين تتصادم وتطلع كلمة */
+reb:{bg:'#240b2e,#7a2f78',d:2400,h:()=>'<div class="e-rb a"><img src="em/2600.svg" alt=""></div><div class="e-rb b"><img src="em/1f415.svg" alt=""></div><div class="e-ps">+</div><div class="e-rr"></div>',s:[[80,'whoosh'],[420,'tap'],[820,'whoosh'],[1100,'bell'],[1110,'!']]},
 /* لوحة تنقلب خانة خانة */
 feud:{bg:'#081a4a,#1546b0',d:2700,h:()=>`<div class="e-bd">${N(12,i=>`<div class="e-fl" style="--i:${(i%4)+(i/4|0)}"><b>${i+1}</b><s></s></div>`)}</div>`,logo:1,s:[[80,'whoosh'],[350,'roll'],[1250,'bell'],[1350,'clap']]},
 /* صور تتطاير وتتكوم */

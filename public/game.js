@@ -149,7 +149,10 @@ const all=async(txt,t,b='كملوا')=>{const v=await wait(`<div class="c">${txt
 /* الذاكرة: كل سؤال طلع ما يرجع إلا إذا خلصت قائمته كلها */
 function draw(id,arr,n){let u=(S.used[id]||[]).filter(i=>i<arr.length),free=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))),k=free.slice(0,n);if(k.length<n){u=[...k];const m=shuf(arr.map((_,i)=>i).filter(i=>!u.includes(i))).slice(0,n-k.length);k=[...k,...m];u=[]}S.used[id]=[...u,...k];save();return k.map(i=>arr[i])}
 const deckLen=d=>d.gen?0:d.d.split('|').length+(WIKI[d.n]?WIKI[d.n].split('|').length:0);
-const BANK={hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK,...Object.fromEntries(Object.entries(FEUD).map(([k,v])=>['fd_'+k,v]))};
+const REB1=REB.filter(x=>x.split('|')[2]==='1'),REB2=REB.filter(x=>x.split('|')[2]!=='1');
+/* تساهل بسيط في الإملاء */
+const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<4)return false;if(a.includes(b)||b.includes(a))return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}}return e+(a.length-i)+(b.length-j)<=1};
+const BANK={reb1:REB1,reb2:REB2,hint:HINT,bid:BID,code:CODE,act:ACT,hide:HIDE,same:SAME,diff:DIFF,coin:COIN,coinx:COINX,num:NUM,numx:NUMX,pref:PREF,risk:RISK,...Object.fromEntries(Object.entries(FEUD).map(([k,v])=>['fd_'+k,v]))};
 const bankSize=()=>Object.values(BANK).reduce((a,x)=>a+x.length,0)+DECKS.reduce((a,d)=>a+deckLen(d),0);
 const bankUsed=()=>Object.values(S.used).reduce((a,x)=>a+x.length,0);
 const sums=()=>Array.from({length:60},()=>{const r=n=>1+Math.random()*n|0,k=r(4);if(k===1){const a=10+r(80),b=5+r(40);return[`${a} + ${b}`,a+b]}if(k===2){const a=30+r(60),b=r(28);return[`${a} − ${b}`,a-b]}if(k===3){const a=1+r(11),b=1+r(11);return[`${a} × ${b}`,a*b]}const b=1+r(9),c=1+r(9);return[`${b*c} ÷ ${b}`,c]}).map(([a,b])=>({q:a,a:String(b),ltr:1}));
@@ -320,13 +323,43 @@ async risk(){
     else{const s=await wait(`<div class="c"><h2>فرصة السرقة لـ ${tn(1-t)}</h2><p class="note">جواب واحد من لاعب ما شاف الكلمة، والحكم ما يلمح</p><div class="row"><button class="main" data-v="1">سرقوها</button><button data-v="">غلط</button></div></div>`,1-t);if(s)add(1-t,1);await all(`<p class="note">الكلمة كانت</p><h2>${w}</h2>`,null)}
   }
 },
+async reb(){
+  const lv=await wait(`<div class="c"><h2>أي مستوى تبون؟</h2><div class="lvs">${[['1','سهل','كل صورة بنقطة','l1'],['2','صعب','بنقطتين وثلاث','l3'],['0','مشكّل','نص ونص','l0']].map(([v,a,b,k])=>`<button data-v="${v}" class="lv ${k}" aria-label="${a}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>`);
+  const N=8,qs=(lv==='1'?draw('reb1',REB1,N):lv==='2'?draw('reb2',REB2,N):shuf([...draw('reb1',REB1,N/2),...draw('reb2',REB2,N/2)])).map(x=>{const[a,h,l,t]=x.split('|');return{a:a.split('/'),h,l:+l,t:t.split(' ')}});
+  /* الصورة الحقيقية إذا وصلت، وإلا الرسمة */
+  const pic=async k=>{const[e,p]=RPIC[k];let m=null;if(p)m=p[0]==='w'?await wikiLoad(p.slice(2)):await load(p+'.webp');return m?`<img class="ph" src="${esc(m.src)}" alt="">`:`<img src="em/${e}.svg" alt="">`};
+  const tile=async t=>{if(t[0]==="'")return`<b class="rl">${esc(t.slice(1))}</b>`;const n=+(/\*(\d)$/.exec(t)?.[1]||1),fl=/!$/.test(t),h=await pic(t.replace(/(\*\d|!)$/,''));return`<div class="rp x${n} ${fl?'fl':''}">${h.repeat(n)}</div>`};
+  wikiBad=0;wikiAsk(qs.flatMap(q=>q.t).filter(t=>t[0]!=="'").map(t=>RPIC[t.replace(/(\*\d|!)$/,'')][1]).filter(p=>p[0]==='w').map(p=>p.slice(2)));
+  const T2=[],get=i=>T2[i]??=Promise.all(qs[i].t.map(tile)),need=async i=>{for(let k=i;k<Math.min(N,i+4);k++)get(k);return Promise.race([get(i),zz(7000).then(()=>null)])};
+  need(0);await all(`<h2>ركزوا على الصور</h2><p class="note">قولوا اللي تشوفونه بصوت عالي، وبتطلع لكم الكلمة</p>`,null,'ابدأ');
+  for(let r=0;r<N;r++){
+    const q=qs[r],pts=q.l*(r===N-1?2:1),A=q.a.map(norm),tl=await need(r)||await Promise.all(q.t.map(async t=>t[0]==="'"||!RPIC[t.replace(/(\*\d|!)$/,'')][0]?tile(t):`<div class="rp"><img src="em/${RPIC[t.replace(/(\*\d|!)$/,'')][0]}.svg" alt=""></div>`));
+    let hn=0,left=60,w=null;const out=[];
+    const letters=()=>q.a[0].split(' ').map(x=>x[0]+' _'.repeat(x.length-1)).join('   ');
+    const view=(mid,cl='')=>`<div class="c rb ${cl}"><div class="rbt"><span>الصورة ${r+1} من ${N}${r===N-1?'، دبل':''}</span><b>+${pts}</b></div><div class="rbs" style="--n:${q.t.length}" role="img" aria-label="لغز صور">${tl.join('<i>+</i>')}</div>${mid}</div>`;
+    const hint=()=>`<p class="note rbh">${hn?esc(q.h):''}${hn>1?`<b>${letters()}</b>`:''}</p>`;
+    while(out.length<2&&w===null){
+      let t;
+      if(out.length)t=1-out[0];
+      else{
+        t=await live(view(`${hint()}<div class="buzz"><button data-v="0">${tn(0)}</button><button data-v="1">${tn(1)}</button></div><div class="row">${CLK}<button data-v="h" ${hn>1?'disabled':''}>${hn?'تلميح ثاني':'تلميح'}</button><button data-v="s">محد عرفها</button></div>`,r&&!hn&&left===60?'nw':left===60?'nw':''),null,(v,d)=>{left=T?T.left:0;d(v)},d=>{tell(q.a[0]);buzzOn(v=>{left=T?T.left:0;d(String(v))},null,'عرفتها؟ اضغط قبلهم');startT(left,()=>d('s'),60)});
+        Net.cb=null;
+        if(t==='h'){hn++;snd('tap');continue}
+        idle();if(t==='s')break;t=+t;show2('bell');shout(tn(t),TC[t],1)}
+      const ok=await live(view(`${hint()}<div class="wg">${CLK}<div><h3>${tn(t)}</h3><p class="note">${out.length?'فرصتكم الحين':'وش الجواب؟'}</p></div><form class="ans"><input id="a" maxlength="40" autocomplete="off" autofocus placeholder="اكتبوا الجواب" aria-label="الجواب"><button class="main" data-v="go">جاوبوا</button></form></div>`),t,(v,d)=>{if(v==='y!')return d(1);if(v==='n!')return d(0);const a=norm($('#a').value);if(a)d(A.some(x=>near(a,x))?1:0)},d=>{tell(q.a[0],[['y!','صح','main'],['n!','غلط','c0']]);startT(out.length?20:15,()=>d(0))});
+      if(ok)w=t;else{out.push(t);show2('wrong');bad(t);await zz(500)}}
+    const give=x=>{add(x,pts);show2('clap')};
+    if(w!==null)give(w);
+    const z=await live(view(`<p class="big fit rba">${esc(q.a[0])}</p><div class="row"><button class="main" data-v="" autofocus>${r<N-1?'اللي بعدها':'النتيجة'}</button>${w===null?out.map(t=>`<button class="c${t}" data-v="${t}">${tn(t)} جابوها</button>`).join(''):''}</div>`,'dn'),w,(v,d)=>d(v));
+    if(z!=='')give(+z);
+  }
+},
 async feud(){
   const LG='<div class="flg" aria-hidden="true"><i>تحدي</i><b>العوايل</b></div>',XS='<svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32"/></svg>';
   const pk=await wait(`<div class="c wf">${LG}<h2>وش تبون الأسئلة عنه؟</h2><div class="lvs">${[...Object.entries(FPK),['mix','مشكّل']].map(([k,n])=>`<button data-v="${k}" class="lv"><b>${n}</b></button>`).join('')}</div><p class="note">نقاط الأجوبة تقديرية منا، مو استبيان</p></div>`,null);
   const get=(k,n)=>draw('fd_'+k,FEUD[k],n),mixed=n=>shuf(Object.keys(FEUD)).slice(0,n).flatMap(k=>get(k,1)),qs=pk==='mix'?mixed(4):get(pk,4);
   const parse=x=>{const [q,...l]=x.split('|');return[q,l.map(x=>{const[n,p]=x.split(':'),al=n.split('/');return{n:al[0],al:al.map(norm),p:+p}}).sort((a,b)=>b.p-a.p)]};
   const find=(A,v)=>{const a=norm(v);let i=A.findIndex(y=>y.al.includes(a));return i<0?A.findIndex(y=>y.al.some(z=>near(a,z))):i};
-  const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<4)return false;if(a.includes(b)||b.includes(a))return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}}return e+(a.length-i)+(b.length-j)<=1};
   for(let r=0;r<4;r++){
     const [q,A]=parse(qs[r]),mu=[1,1,2,3][r],open=new Set();let bank=0,X=0,nw=-1;
     const half=Math.ceil(A.length/2);
@@ -416,7 +449,7 @@ function hub(){
   World.set('hub');Music.set('calm');gen++;g=null;Net.cb=null;entOff();ENT.warm();document.body.classList.remove('loc');save();if(Net.ok)idle();
   const n=Object.keys(S.done).length,w=S.t[0].w>=S.target?0:S.t[1].w>=S.target?1:n===GAMES.length?(S.t[0].w===S.t[1].w?2:S.t[0].w>S.t[1].w?0:1):-1;
   if(w>=0)return final(w);
-  show(`<div class="c"><h2>${n?'وش اللعبة الجاية؟':'اختاروا أول لعبة'}</h2><p class="note">${tn(n%2)} يختارون. أول فريق يوصل ${S.target} يفوز</p><div class="grps">${[['بدون جوالات','العبوها من الشاشة بس',GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span>${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}</div></section>`).join('')}</div><div class="row"><button class="main" data-v="?">لعبة عشوائية</button>${Net.ok?'<button class="alt" data-v="q">باركود الجوالات</button>':''}<button class="alt" data-v="!">مباراة جديدة</button></div></div>`);
+  show(`<div class="c"><h2>${n?'وش اللعبة الجاية؟':'اختاروا أول لعبة'}</h2><p class="note">${tn(n%2)} يختارون. أول فريق يوصل ${S.target} يفوز</p><div class="grps">${[['بدون جوالات','العبوها من الشاشة بس',GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span>${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}${i?'':'<button data-v="?" class="tile rnd"><span>عشوائي</span></button>'}</div></section>`).join('')}</div><div class="row">${Net.ok?'<button class="alt" data-v="q">باركود الجوالات</button>':''}<button class="alt" data-v="!">مباراة جديدة</button></div></div>`);
   dissolve();
   stage.onclick=async e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;snd('tap');if(v==='!')return home();if(v==='q')return lobby();if(v!=='?')return play(v);
     stage.onclick=null;const l=GAMES.filter(x=>S.done[x[0]]==null).map(x=>x[0]);let k=Math.random()*l.length|0;const N=12+(Math.random()*5|0);for(let i=0;i<N;i++){k=(k+1)%l.length;stage.querySelectorAll('.pick').forEach(b=>b.classList.remove('pick'));$(`[data-v=${l[k]}]`).classList.add('pick');snd('roll');await sleep(70+i*12)}await sleep(600);play(l[k])};

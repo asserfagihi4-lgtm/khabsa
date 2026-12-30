@@ -77,3 +77,5 @@ Country areas and borders used to build questions in bank.js: mledoze/countries 
 Wikimedia photos loaded while playing: see credits.html (each entry links to its page with author and licence)
 
 Rakkas (fonts/rakkas-ar.woff2): SIL Open Font License 1.1
+
+Picture puzzles (em/): Twemoji, CC BY 4.0, Copyright Twitter, Inc and other contributors
