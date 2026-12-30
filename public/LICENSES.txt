@@ -5,7 +5,6 @@ QR (qrcode.js): qrcode-generator, MIT, Copyright (c) Kazuhiko Arase. "QR Code" i
 
 Wikimedia Commons photos (img/, named files). Resized and cropped for the game; adapted CC BY-SA photos stay under the same licence:
 - The Hijazi Saleeg.jpg | Sayom | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Hijazi_Saleeg.jpg
-- Chicken Kabsa.jpg | Bhj028 | CC0 | https://commons.wikimedia.org/wiki/File:Chicken_Kabsa.jpg
 - Yemeni food - Mandi - 2011.jpg | Evan Bench | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Yemeni_food_-_Mandi_-_2011.jpg
 - Murtabak.jpg | Mojackjutaily | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Murtabak.jpg
 - Samosas, snack food at Wikipedia's 16th Birthday celebration in Chittagong (01).jpg | Moheen Reeyad | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Samosas,_snack_food_at_Wikipedia's_16th_Birthday_celebration_in_Chittagong_(01).jpg
@@ -79,3 +78,7 @@ Wikimedia photos loaded while playing: see credits.html (each entry links to its
 Rakkas (fonts/rakkas-ar.woff2): SIL Open Font License 1.1
 
 Picture puzzles (em/): Twemoji, CC BY 4.0, Copyright Twitter, Inc and other contributors
+
+Added (cropped screenshots of Commons files; author and licence on each page):
+- img/kabsa.webp https://commons.wikimedia.org/?curid=6949414
+- img/fire.webp https://commons.wikimedia.org/?curid=7320221
