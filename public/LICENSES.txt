@@ -80,5 +80,5 @@ Rakkas (fonts/rakkas-ar.woff2): SIL Open Font License 1.1
 Picture puzzles (em/): Twemoji, CC BY 4.0, Copyright Twitter, Inc and other contributors
 
 Added (cropped screenshots of Commons files; author and licence on each page):
-- img/kabsa.webp https://commons.wikimedia.org/?curid=6949414
+- img/kabsa2.webp https://commons.wikimedia.org/?curid=6949414
 - img/fire.webp https://commons.wikimedia.org/?curid=7320221
