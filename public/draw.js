@@ -41,11 +41,15 @@ const inkBar=()=>`<div class="tls"><div class="clr" role="group" aria-label="ا�
 function inkOn(root,cv,{send=null,log=null,w=1200}={}){
   const B=new Board(cv,{w});let ink=0,pen=0,id=null,buf=[],lx=0,ly=0,dead=false,ack=0,sent=0,fl=0,tm=0,bad=0;
   const op=o=>{B.log.push(o);B.step(o)},cut=()=>{if(!buf.length)return;for(let i=0;i<buf.length;i+=120)B.log.push([1,...buf.slice(i,i+120)]);buf=[]};
-  const at=e=>{const r=cv.getBoundingClientRect();return[Math.round(Math.min(1230,Math.max(-30,(e.clientX-r.left)/r.width*1200))),Math.round(Math.min(930,Math.max(-30,(e.clientY-r.top)/r.height*900)))]};
-  const move=e=>{const L=B.sk.at(-1);for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const[x,y]=at(q);if(Math.hypot(x-lx,y-ly)<3.5)continue;lx=x;ly=y;buf.push(x,y);L.p.push(x,y);B.seg(L,L.p.length/2-1)}};
+  const at=e=>{const r=cv.getBoundingClientRect();return[Math.round(Math.min(1230,Math.max(-30,(e.clientX+ox-r.left)/r.width*1200))),Math.round(Math.min(930,Math.max(-30,(e.clientY+oy-r.top)/r.height*900)))]};
+  /* الضغطة لازم تكون داخل اللوح. إذا المتصفح أعطى مكان برا اللوح نصحح من مكانها داخل العنصر نفسه */
+  let ox=0,oy=0;const aim=e=>{ox=oy=0;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if((x<-6||y<-6||x>r.width+6||y>r.height+6)&&e.offsetX>=0&&e.offsetY>=0&&e.offsetX<=r.width+6&&e.offsetY<=r.height+6){ox=e.offsetX-x;oy=e.offsetY-y}};
+  /* النقاط الوسيطة أنعم، بس بعض متصفحات الأندرويد تعطيها بمكان غلط (زاوية الشاشة). ناخذها بس إذا كانت على طريق الإصبع فعلًا */
+  let px=0,py=0;const mids=e=>{let l=[];try{l=e.getCoalescedEvents?.()||[]}catch{}const d=Math.hypot(e.clientX-px,e.clientY-py),z=l.at(-1),ok=l.length>1&&Math.hypot(z.clientX-e.clientX,z.clientY-e.clientY)<=3&&l.every(q=>Math.hypot(q.clientX-px,q.clientY-py)+Math.hypot(q.clientX-e.clientX,q.clientY-e.clientY)<=d*2+60);px=e.clientX;py=e.clientY;return ok?l:[e]};
+  const move=e=>{const L=B.sk.at(-1);for(const q of mids(e)){const[x,y]=at(q);if(Math.hypot(x-lx,y-ly)<3.5)continue;lx=x;ly=y;buf.push(x,y);L.p.push(x,y);B.seg(L,L.p.length/2-1)}};
   const up=e=>{if(e&&e.pointerId!==id)return;if(id===null)return;id=null;cut();op([4]);push()};
   const full=()=>B.log.length>8000;
-  cv.addEventListener('pointerdown',e=>{if(dead||id!==null||e.button>0||full())return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch{}[lx,ly]=at(e);op([0,ink,ink===8?2:pen,lx,ly]);sure();push()});
+  cv.addEventListener('pointerdown',e=>{if(dead||id!==null||e.button>0||full())return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch{}aim(e);px=e.clientX;py=e.clientY;[lx,ly]=at(e);op([0,ink,ink===8?2:pen,lx,ly]);sure();push()});
   cv.addEventListener('pointermove',e=>{if(e.pointerId===id&&!dead)move(e)});
   for(const k of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,up);
   /* الصفحة ما تنسحب ولا تكبر والإصبع على اللوح */
