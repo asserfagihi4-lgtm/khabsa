@@ -9,6 +9,8 @@ const G={
 reb:{bg:'#240b2e,#7a2f78',d:2400,h:()=>'<div class="e-rb a"><img src="em/2600.svg" alt=""></div><div class="e-rb b"><img src="em/1f415.svg" alt=""></div><div class="e-ps">+</div><div class="e-rr"></div>',s:[[80,'whoosh'],[420,'tap'],[820,'whoosh'],[1100,'bell'],[1110,'!']]},
 /* لوحة تنقلب خانة خانة */
 feud:{bg:'#081a4a,#1546b0',d:2700,h:()=>`<div class="e-bd">${N(12,i=>`<div class="e-fl" style="--i:${(i%4)+(i/4|0)}"><b>${i+1}</b><s></s></div>`)}</div>`,logo:1,s:[[80,'whoosh'],[350,'roll'],[1250,'bell'],[1350,'clap']]},
+/* بلاطات تنقلب من 1 إلى 10 */
+sure:{bg:'#2a1408,#b4561c',d:2500,h:()=>`<div class="e-bd e-su">${N(12,i=>`<div class="e-fl" style="--i:${(i%4)+(i/4|0)}"><b>${i===5||i===6?'؟':i<5?i+1:i-1}</b><s></s></div>`)}</div>`,s:[[80,'whoosh'],[350,'roll'],[1250,'hit']]},
 /* صور تتطاير وتتكوم */
 race:{bg:'#3a1608,#a8481d',d:2700,h:l=>{const t=(OK.size>5?[...OK]:thumbs()).sort(()=>Math.random()-.5),n=l?9:16;return N(n,i=>{const a=i/n*6.28+R(-.2,.2);return`<img class="e-ph" src="th/${t[i%t.length]}.webp" alt="" style="--x:${(Math.cos(a)*R(20,36)).toFixed(1)}vw;--y:${(Math.sin(a)*R(18,33)).toFixed(1)}vh;--fx:${(Math.cos(a)*95).toFixed(0)}vw;--fy:${(Math.sin(a)*110).toFixed(0)}vh;--r:${R(-24,24)|0}deg;--i:${i}">`})},s:[[60,'whoosh'],[420,'whoosh'],[950,'hit'],[2150,'whoosh']]},
 /* بطاقات تنقلب وفلوس تنزل */

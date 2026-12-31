@@ -52,7 +52,7 @@ html .gal figure:nth-child(odd){transform:rotate(-1deg)}html .gal figure:nth-chi
 /* لوحة الألعاب: ارسمها عريضة */
 .tv .grps .g1 .board{grid-template-columns:repeat(5,1fr)}.tv .grps:not(.one){grid-template-columns:3fr 5fr!important;gap:1.8vw}.tile.new{grid-column:span 2}
 @media(min-width:761px){html:not(.tv) .grps .g1 .board{grid-template-columns:repeat(5,1fr)}}
-.tile.new::before{content:"جديد";position:absolute;z-index:2;top:8px;inset-inline-start:8px;padding:.1em .7em .2em;border-radius:99px;background:#e0342b;color:#fff;font:800 clamp(13px,1.1vw,24px)/1.5 var(--fb)}.tile.new:disabled::before{display:none}
+.tile.ntg::before{content:"جديد";position:absolute;z-index:2;top:8px;inset-inline-start:8px;padding:.1em .7em .2em;border-radius:99px;background:#e0342b;color:#fff;font:800 clamp(13px,1.1vw,24px)/1.5 var(--fb)}.tile.ntg:disabled::before{display:none}
 .pad .skb,.gal figure,.gal canvas,.skb canvas{corner-shape:round!important}.pad .skb{--r2:20px}.gal figure{--r2:16px}html.tv .gal figure{--r2:calc(var(--v)*1.2);padding:calc(var(--v)*.5) calc(var(--v)*.5) 0}html.tv .gal canvas{border-radius:calc(var(--v)*.8)}.gal figcaption{padding-inline:10px}
 .e-pp path{animation-name:e-ln!important}@keyframes e-ln{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
 .tls{align-content:start}
