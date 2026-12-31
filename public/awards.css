@@ -1,0 +1,21 @@
+/* ═══ جوائز آخر المباراة ═══ */
+.aws{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%}
+.awc{--nc:min(9vw,40px);flex:0 0 calc((100% - (var(--n,3) - 1)*14px)/var(--n,3));min-width:0;display:grid;justify-items:center;align-content:start;gap:2px;padding:16px 12px 18px;border-radius:var(--r2);text-align:center;color:#fff;box-shadow:var(--sh2);background:radial-gradient(circle at 50% 0,#ffffff30,#0000 60%),linear-gradient(#0000,#0004),var(--pb,var(--o));opacity:0;transform:translateY(24px) scale(.9)}
+.awc.t1{--pb:var(--c)}[data-th=majlis] .awc{--pb:#c8351f}[data-th=majlis] .awc.t1{--pb:#0b7549}
+.awc.on{opacity:1;transform:none;transition:transform .7s var(--spring),opacity .25s}
+.awi{height:62px;display:grid;place-items:center;margin-bottom:4px}.awi svg{height:100%;aspect-ratio:1;padding:11px;border-radius:50%;background:#ffffffeb;fill:none;stroke:var(--pb,var(--o));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.awi canvas{height:100%;width:auto;aspect-ratio:4/3;border-radius:10px;background:#fff;box-shadow:0 0 0 3px #fff;transform:rotate(-3deg)}
+.awc h3{font:800 19px/1.4 var(--fb);color:#ffe7a6;text-shadow:none}.awc .nb{line-height:1.25}.awc p{margin:0;font:700 16px/1.45 var(--fb);text-wrap:balance}
+@media(max-width:760px){.awc{flex-basis:calc(50% - 7px)}}
+html.tv .aws{gap:calc(var(--u)*1.3);width:88vw}html.tv .awc{--nc:calc(var(--u)*4);flex-basis:calc(var(--u)*20.5);padding:calc(var(--u)*1.2) calc(var(--u)*1) calc(var(--u)*1.4)}html.tv .aws[style*="--n:4"]{max-width:calc(var(--u)*87.5)}html.tv .aws[style*="--n:3"]{max-width:calc(var(--u)*78)}html.tv .aws[style*="--n:3"] .awc{flex-basis:calc(var(--u)*24)}html.tv .aws[style*="--n:2"] .awc,html.tv .aws[style*="--n:1"] .awc{flex-basis:calc(var(--u)*30)}
+html.tv .awi{height:calc(var(--u)*5.6)}html.tv .awi svg{padding:calc(var(--u)*1)}html.tv .awc.im .awi canvas{height:calc(var(--u)*5.8)}html.tv .awc h3{font-size:calc(var(--u)*1.9)}html.tv .awc p{font-size:calc(var(--u)*1.55)}
+/* الصورة غلط */
+#stage .bdp{align-self:center;opacity:.75}
+.bdb{justify-self:center}html .hp .dock .bdb{min-height:44px;padding:6px 18px;border-radius:99px;background:none;box-shadow:none;color:var(--nt);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.li em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:5px 14px 6px;border-radius:99px;background:#8883}.li.bdx span{opacity:.6;text-decoration:line-through}.li.bdx small{text-decoration:none}
+@media(prefers-reduced-motion:reduce){.awc{opacity:1;transform:none}}
+.awi canvas{height:58px;max-width:100%}.awc h3{margin-bottom:2px}.awc .nb{line-height:1.4}
+[data-th=majlis] .awc{--nc:min(11vw,50px)}html.tv[data-th=majlis] .awc{--nc:calc(var(--u)*5)}
+html.tv .awi{height:calc(var(--u)*6.4)}html.tv .awi svg{height:calc(var(--u)*5.6)}html.tv .awc.im .awi canvas{height:calc(var(--u)*6.6)}
+html.tv .awi{height:calc(var(--u)*5.2)}html.tv .awi svg{height:calc(var(--u)*4.9)}html.tv .awi svg{padding:calc(var(--u)*.85)}html.tv .awc.im .awi canvas{height:calc(var(--u)*5.8)}html.tv .awc{padding-block:calc(var(--u)*.9) calc(var(--u)*1)}html.tv .aw{gap:calc(var(--u)*.9)}
+html.tv .awc.im .awi canvas{height:calc(var(--u)*4.9)}html.tv .awi{margin-bottom:calc(var(--u)*.6)}html.tv .c.aw{padding-bottom:1.6vh}
