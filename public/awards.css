@@ -19,3 +19,4 @@ html.tv .awi{height:calc(var(--u)*5.6)}html.tv .awi svg{padding:calc(var(--u)*1)
 html.tv .awi{height:calc(var(--u)*6.4)}html.tv .awi svg{height:calc(var(--u)*5.6)}html.tv .awc.im .awi canvas{height:calc(var(--u)*6.6)}
 html.tv .awi{height:calc(var(--u)*5.2)}html.tv .awi svg{height:calc(var(--u)*4.9)}html.tv .awi svg{padding:calc(var(--u)*.85)}html.tv .awc.im .awi canvas{height:calc(var(--u)*5.8)}html.tv .awc{padding-block:calc(var(--u)*.9) calc(var(--u)*1)}html.tv .aw{gap:calc(var(--u)*.9)}
 html.tv .awc.im .awi canvas{height:calc(var(--u)*4.9)}html.tv .awi{margin-bottom:calc(var(--u)*.6)}html.tv .c.aw{padding-bottom:1.6vh}
+/* كرت الشعارات أبيض كامل */html .duel .frame.lgo{background:#fff}
