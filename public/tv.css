@@ -32,7 +32,7 @@
 .tv .lob{padding:calc(var(--u)*1.1)}.tv .lob h3{font-size:calc(var(--u)*3);margin-bottom:calc(var(--u)*.8)}.tv .lob .seats{gap:calc(var(--u)*.9)}
 .tv .lob .seat{width:calc(var(--u)*12.6);padding:calc(var(--u)*.6)}.tv .lob .seat>b{font-size:calc(var(--u)*2)}.tv .lob .okk{font-size:calc(var(--u)*2.1)}.tv .lob .okk .av{width:calc(var(--u)*4.2);height:auto}
 /* اللوحة والفئات */
-.tv .board{grid-template-columns:repeat(6,1fr);gap:calc(var(--v)*1)}.tv .cats{grid-template-columns:repeat(8,1fr);gap:calc(var(--v)*.8)}
+.tv .board{grid-template-columns:repeat(6,1fr);gap:calc(var(--v)*1)}.tv .cats{grid-template-columns:repeat(9,1fr);gap:calc(var(--v)*.8)}
 .tv .board .tile{aspect-ratio:auto;height:calc((100vh - var(--v)*22)/2*var(--fk,1))}
 .tv .cats .tile{aspect-ratio:auto;height:calc((100vh - var(--v)*22.5)/3*var(--fk,1))}
 .tv #stage .board .tile span{font-size:calc(var(--u)*1.75)}.tv #stage .cats .tile span{font-size:calc(var(--u)*1.4)!important;line-height:1.2}
