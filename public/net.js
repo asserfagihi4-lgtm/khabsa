@@ -2,13 +2,15 @@
 const Net={ok:false,mode:'',box:{},on:{},cb:null,code:'',key:'',n:Date.now(),last:0,inst:Math.random().toString(36).slice(2),room:null,
   /* اتصال يرجع لحاله: إذا سكت الخادم أو طاح نفتح واحد جديد */
   stream(url,on,open){
-    let es=null,t=0,tm=0,dead=false;const mark=v=>document.body.classList.toggle('lost',v);
+    let es=null,t=0,tm=0,dead=false,wt=0,tries=0;
+    /* القطعة القصيرة ترجع بدون ما يحسون: التنبيه يطلع بس إذا طوّلت أكثر من 5 ثواني */
+    const mark=v=>{if(!v){clearTimeout(wt);wt=0;tries=0;document.body.classList.remove('lost')}else wt||=setTimeout(()=>{if(!dead&&!document.hidden)document.body.classList.add('lost')},5000)};
     const go=()=>{if(dead)return;clearTimeout(tm);es?.close();t=Date.now();const e=es=new EventSource(url());
       e.onopen=()=>{t=Date.now();mark(false);open?.()};
-      e.onmessage=x=>{t=Date.now();const m=JSON.parse(x.data);if(m.hb)return;if(m.bye){dead=true;e.close()}on(m)};
-      e.onerror=()=>{if(e!==es||dead)return;e.close();mark(true);clearTimeout(tm);tm=setTimeout(go,1200)}};
+      e.onmessage=x=>{t=Date.now();const m=JSON.parse(x.data);if(m.hb)return;if(m.bye){dead=true;mark(false);e.close()}on(m)};
+      e.onerror=()=>{if(e!==es||dead)return;e.close();mark(true);clearTimeout(tm);tm=setTimeout(go,tries++?1200:150)}};
     const wake=()=>{if(!document.hidden&&(es?.readyState===2||Date.now()-t>10000))go()};
-    setInterval(()=>{if(Date.now()-t>20000){mark(true);go()}},4000);
+    setInterval(()=>{if(!dead&&Date.now()-t>20000){mark(true);go()}},4000);
     addEventListener('online',go);addEventListener('pageshow',wake);document.addEventListener('visibilitychange',wake);go()},
   /* إرسال مضمون: يعيد لين يوصل، وبالترتيب */
   line:Promise.resolve(),
