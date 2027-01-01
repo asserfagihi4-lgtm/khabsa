@@ -40,13 +40,13 @@ const Mem=(()=>{
   const B={},last={};let now=null;
   /* {w} الفايز، {l} الخسران. الجملة الثانية لوضع الاثنين */
   const M={
-    tie:[['cric','سكوووت… محد فاز'],['boing','لا فايز ولا خسران!']],
-    zero:[['sad','{l} طلعوا بصفر!','{l} طلع بصفر!'],['sad2','{l} كانوا نايمين؟','{l} كان نايم؟']],
-    run:[['zag','{k} ورا بعض! محد يوقف {w}'],['air','{w} ماسكين الخط!','{w} ماسك الخط!']],
-    back:[['back','{w} قلبوا الطاولة!','{w} قلب الطاولة!']],
+    tie:[['swyt','أنا إيش سويت؟'],['mrsal','لا فايز ولا خسران!']],
+    zero:[['fashal','{l} طلعوا بصفر!','{l} طلع بصفر!'],['yakhi','صفر؟ ليش يا {l}؟']],
+    run:[['sadma','{k} ورا بعض! محد يوقف {w}']],
+    back:[['mmkn','{w} قلبوا الطاولة!','{w} قلب الطاولة!']],
     crush:[['abeer1','مسحوا فيهم الأرض!','مسح فيه الأرض!'],['abeer2','{l}… وش صار لكم؟','{l}… وش صار لك؟']],
-    close:[['dun','على الشعرة!'],['dun','بغت تروح على {w}!']],
-    win:[['rim','كفو يا {w}'],['fan','تستاهلونها يا {w}','تستاهلها يا {w}'],['zag','مبروك يا {w}']]};
+    close:[['msth1','على الشعرة!'],['msth2','بغت تروح على {w}!']],
+    win:[['kfw','كفو يا {w}'],['salam','يا سلام يا {w}']]};
   const get=k=>B[k]??=fetch(`sfx/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((a,z)=>ac.decodeAudioData(b,a,z))).catch(()=>{B[k]=null;return null});
   return{
     warm(){if(ac&&!S.mute&&!S.nomem)for(const l of Object.values(M))for(const x of l)get(x[0])},
