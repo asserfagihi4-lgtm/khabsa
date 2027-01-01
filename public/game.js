@@ -37,14 +37,14 @@ function show2(k){if(S.mute)return;try{audio();if(ac.state!=='running')return;co
   if(k==='wrong'){O(0,.65,.13,150,'sawtooth',88);O(0,.65,.09,104,'square',70)}}catch{}}
 /* أصوات الميمز: كل نهاية لعبة لها صوت وجملة على حسب اللي صار */
 const Mem=(()=>{
-  const B={},last={};
+  const B={},last={};let now=null;
   /* {w} الفايز، {l} الخسران. الجملة الثانية لوضع الاثنين */
   const M={
     tie:[['cric','سكوووت… محد فاز'],['boing','لا فايز ولا خسران!']],
     zero:[['sad','{l} طلعوا بصفر!','{l} طلع بصفر!'],['sad2','{l} كانوا نايمين؟','{l} كان نايم؟']],
     run:[['zag','{k} ورا بعض! محد يوقف {w}'],['air','{w} ماسكين الخط!','{w} ماسك الخط!']],
     back:[['back','{w} قلبوا الطاولة!','{w} قلب الطاولة!']],
-    crush:[['air','مسحوا فيهم الأرض!','مسح فيه الأرض!'],['boom','{l}… وش صار لكم؟','{l}… وش صار لك؟'],['sad2','هذي مو خسارة، هذي طيحة']],
+    crush:[['abeer1','مسحوا فيهم الأرض!','مسح فيه الأرض!'],['abeer2','{l}… وش صار لكم؟','{l}… وش صار لك؟']],
     close:[['dun','على الشعرة!'],['dun','بغت تروح على {w}!']],
     win:[['rim','كفو يا {w}'],['fan','تستاهلونها يا {w}','تستاهلها يا {w}'],['zag','مبروك يا {w}']]};
   const get=k=>B[k]??=fetch(`sfx/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((a,z)=>ac.decodeAudioData(b,a,z))).catch(()=>{B[k]=null;return null});
@@ -53,8 +53,10 @@ const Mem=(()=>{
     kind(w,g,k){if(w>1)return'tie';const a=g[w],b=g[1-w],d=a-b;if(!b&&a>1)return'zero';if(k>2)return'run';if((g.dn?.[w]||0)>=a*.34)return'back';if(d===1&&a<7||d<=a*.15)return'close';return a>=b*2?'crush':'win'},
     pick(w,g,k){const t=this.kind(w,g,k),l=M[t];let i=Math.random()*l.length|0;if(l.length>1&&i===last[t])i=(i+1)%l.length;last[t]=i;const[s,a,b]=l[i],tx=(S.duo&&b||a).replace('{k}',k).replace('{w}',w<2?tn(w):'').replace('{l}',w<2?tn(1-w):'');return{s,tx,t}},
     /* ترجع false إذا ما قدرت تشتغل، فيطلع صوت الفوز العادي */
-    async play(k){if(S.mute||S.nomem)return false;audio();if(!ac)return false;const q=gen,b=await Promise.race([get(k),sleep(900).then(()=>null)]);if(!b||q!==gen||ac.state!=='running')return false;
-      const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;v.gain.value=.95;s.connect(v).connect(ac.destination);const o=Music.out?.gain;if(o&&Music.on){const t=ac.currentTime;o.cancelScheduledValues(t);o.setTargetAtTime(.15,t,.05);o.setTargetAtTime(1,t+b.duration*.85,.4)}s.start();return true}};
+    async play(k){if(S.mute||S.nomem)return false;audio();if(!ac)return false;const q=gen,b=await Promise.race([get(k),sleep(1500).then(()=>null)]);if(!b||q!==gen||ac.state!=='running')return false;
+      const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;v.gain.value=.95;s.connect(v).connect(ac.destination);const o=Music.out?.gain;if(o&&Music.on){const t=ac.currentTime;o.cancelScheduledValues(t);o.setTargetAtTime(.15,t,.05);o.setTargetAtTime(1,t+b.duration*.85,.4)}s.start();now=[s,v];return true},
+    /* المقطع يكمل وهم يسجلون النتيجة، ويوقف إذا بدت لعبة ثانية */
+    stop(){if(!now)return;const[s,v]=now;now=null;try{v.gain.setTargetAtTime(0,ac.currentTime,.08);s.stop(ac.currentTime+.5)}catch{}}};
 })();
 let title='';
 function bar(){if(g){const d=g[0]-g[1];g.dn??=[0,0];g.dn[0]=Math.max(g.dn[0],-d);g.dn[1]=Math.max(g.dn[1],d)}const h=$('#hud');h.hidden=!S.on;if(S.on){const v=t=>g?g[t]:S.t[t].w;if(!$('#h0'))h.innerHTML=`<div class="tm" id="h0"><b></b><i></i></div><div id="mid"></div><div class="tm" id="h1"><b></b><i></i></div>`;for(const t of[0,1]){$(`#h${t} b`).textContent=S.t[t].n;$(`#h${t} i`).textContent=v(t)}$('#mid').textContent=g?title:'خبصة'}$('#exit').hidden=!g;const live=ac?.state==='running';$('#snd').textContent=!live?'شغّل الصوت':S.mute?'الصوت مقفل':'الصوت شغال';$('#snd').classList.toggle('ask',!live);$('#mus').textContent=S.nomus?'الموسيقى مقفلة':'الموسيقى';$('#mus').classList.toggle('offb',!!S.nomus);$('#crb').classList.toggle('offb',!!S.nocrt);document.body.classList.toggle('crt',!S.nocrt&&!isPhone);Music.on=!S.nomus;Music.vol()}
@@ -691,7 +693,7 @@ function entrance(id,nm){
   if(id==='mind')at(830,()=>burst(innerWidth/2,innerHeight/2,['#fff','#ffd83d','#ff8a5c','#62d8c4'],60));
   at(G.d-300,()=>e.classList.add('out'));at(G.d+60,entOff)}
 async function play(id){
-  const [,cv,nm,ru]=GAMES.find(x=>x[0]===id);g=[0,0];title=nm;World.set(id);Mem.warm();let hold;
+  const [,cv,nm,ru]=GAMES.find(x=>x[0]===id);g=[0,0];title=nm;World.set(id);Mem.stop();Mem.warm();let hold;
   const ready=live(`<div class="c"><div class="intro"><canvas class="shot" aria-hidden="true"></canvas><div><h2>${nm}</h2><ul class="rules">${ru.map(x=>`<li>${solo2(x)}</li>`).join('')}</ul><div class="row qr2"><button class="main" data-v="1" autofocus>فهمنا، ابدأوا</button>${S.q?'<button class="alt" data-v="w">استنوا شوي</button>':''}</div></div></div></div>`,null,(v,d)=>{if(v!=='w')return d(v);hold?.();$('[data-v=w]')?.remove()},()=>load(`img/${cv}.webp`).then(m=>{const c=$('.shot');if(m&&c)paint(c,m)}));entrance(id,nm);if(S.q)hold=auto('.qr2 .main',20);await ready;hold?.();entOff();
   Music.set('fast');await PLAY[id]();Music.set('calm');
   const w=g[0]===g[1]?2:g[0]>g[1]?0:1;dissolve();if(w<2)rain([TC[w],'#fff','#ffd83d']);
