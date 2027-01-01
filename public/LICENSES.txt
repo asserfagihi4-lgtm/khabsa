@@ -82,3 +82,5 @@ Picture puzzles (em/): Twemoji, CC BY 4.0, Copyright Twitter, Inc and other cont
 Added (cropped screenshots of Commons files; author and licence on each page):
 - img/kabsa2.webp https://commons.wikimedia.org/?curid=6949414
 - img/fire.webp https://commons.wikimedia.org/?curid=7320221
+
+fonts/khabsa.woff2: مقتطع من Aref Ruqaa، رخصة SIL OFL 1.1 (Khaled Hosny, Eben Sorkin and contributors)
