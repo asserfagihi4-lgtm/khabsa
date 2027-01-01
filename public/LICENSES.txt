@@ -84,3 +84,4 @@ Added (cropped screenshots of Commons files; author and licence on each page):
 - img/fire.webp https://commons.wikimedia.org/?curid=7320221
 
 fonts/khabsa.woff2: مقتطع من Aref Ruqaa، رخصة SIL OFL 1.1 (Khaled Hosny, Eben Sorkin and contributors)
+fonts/khabsa-b.woff2: مقتطع من Baloo Bhaijaan 2، رخصة SIL OFL 1.1 (Ek Type)

@@ -8,7 +8,7 @@
     /* المغطّى بنافذة فوقه ما ينحسب، واللي برّا الشاشة ينحسب */
     const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return 1;const t=document.elementFromPoint(x,y);return !t||e.contains(t)||t.contains(e)||t.closest('label')?.contains(e)});
   const go=e=>{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'});last=box(e);txt=nm(e)};
-  const first=L=>{const S=L.filter(e=>e.closest('#stage'));const P=S.length?S:L;const m=last&&P.find(e=>nm(e)===txt);if(m)return m;return P.find(e=>e.matches('.main,form>button'))||P.find(e=>e.matches('.tile'))||P[0]};
+  const first=L=>{const S=L.filter(e=>e.closest('#stage'));const P=S.length?S:L;const m=last&&P.find(e=>nm(e)===txt&&!e.closest('.ftr'));if(m)return m;return P.find(e=>e.matches('.main,form>button'))||P.find(e=>e.matches('.tile'))||P[0]};
   const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   addEventListener('keydown',ev=>{
     const a=document.activeElement,on=a&&a!==document.body&&a.isConnected&&a.matches(Q);
