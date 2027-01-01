@@ -1,7 +1,7 @@
 // خادم خبصة: يعرض الموقع ويوصل الجوالات بالشاشة. بدون أي مكتبات. التشغيل: node server.js
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),zlib=require('zlib'),zc=new Map();
 const ROOT=path.join(__dirname,'public'),PORT=process.env.PORT||3000,MAX=2000,rooms=new Map();
-const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8',apk:'application/vnd.android.package-archive'};
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8',apk:'application/vnd.android.package-archive',mp3:'audio/mpeg'};
 const SEAT=/^([01]-\d{1,2}|h)$/,send=(r,m)=>r.write('data: '+JSON.stringify(m)+'\n\n');
 /* الرسم المباشر: سجل خطوات واحد لكل غرفة، يكبر بس. كل دفعة معها رقم بدايتها، فالمكرر يتجاهل والمتأخر ينتظر دوره */
 const OPS=9000,okOp=o=>Array.isArray(o)&&o.length>0&&o.length<=130&&o.every(n=>Number.isInteger(n)&&n>-2000&&n<4000);
@@ -44,7 +44,7 @@ http.createServer((q,s)=>{
   if(p!==ROOT&&!p.startsWith(ROOT+path.sep))return bad(403);if(u.pathname.endsWith('/'))p=path.join(p,'index.html');
   /* ملفات مضغوطة، والمتصفح ما يعيد تحميل اللي ما تغيّر */
   fs.stat(p,(e,st)=>{if(e||!st.isFile())return bad(404);
-    const x=p.split('.').pop(),tag=`"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`,h={'Content-Type':MIME[x]||'application/octet-stream','Cache-Control':/^(webp|svg|woff2)$/.test(x)?'public,max-age=604800':'no-cache',ETag:tag,Vary:'Accept-Encoding'};
+    const x=p.split('.').pop(),tag=`"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`,h={'Content-Type':MIME[x]||'application/octet-stream','Cache-Control':/^(webp|svg|woff2|mp3)$/.test(x)?'public,max-age=604800':'no-cache',ETag:tag,Vary:'Accept-Encoding'};
     if(q.headers['if-none-match']===tag){s.writeHead(304,h);return s.end()}
     const enc=/^(html|js|css|svg|txt)$/.test(x)?/\bbr\b/.test(q.headers['accept-encoding']||'')?'br':/\bgzip\b/.test(q.headers['accept-encoding']||'')?'gzip':'':'',key=p+tag+enc,out=b=>{if(enc)h['Content-Encoding']=enc;h['Content-Length']=b.length;s.writeHead(200,h);s.end(q.method==='HEAD'?undefined:b)};
     if(zc.has(key))return out(zc.get(key));

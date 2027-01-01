@@ -1,0 +1,16 @@
+/* جملة الميم فوق نتيجة اللعبة */
+.mmc{display:inline-block;justify-self:center;margin:0 auto;padding:.28em .9em .42em;max-width:92vw;border-radius:.5em;background:var(--yt,#ffcf24);background:#ffcf24;color:#17120c;font:900 clamp(24px,4vw,40px)/1.25 var(--fd);transform:rotate(-2.5deg);box-shadow:0 .14em 0 #17120c;animation:mmc .6s .15s cubic-bezier(.3,1.6,.5,1) both!important}
+html.tv .mmc{font-size:calc(var(--u)*4.4)}@keyframes mmc{from{transform:rotate(9deg) scale(.2);opacity:0}}
+.mmc.tie,.mmc.zero{background:#cfd6e4}.mmc.crush,.mmc.run{background:#ff3d2e;color:#fff}.mmc.back{background:#7b3ff2;color:#fff}.mmc.close{background:#17120c;color:#ffcf24;box-shadow:0 .14em 0 #ffcf24}
+/* العد الباقي قبل ما تكمل لحالها */
+.qb{display:block;width:min(420px,70vw);height:10px;margin:0 auto;border-radius:9px;background:#7f7f8a55;overflow:hidden}html.tv .qb{width:calc(var(--u)*34);height:calc(var(--u)*.8)}
+.qb i{display:block;height:100%;border-radius:9px;background:var(--ac,var(--y,#ffcf24));transform-origin:100% 50%;animation:qb var(--t) linear both!important;animation-timing-function:linear!important}@keyframes qb{to{transform:scaleX(0)}}
+[data-th^=stickers] .qb i{background:#17120c}[data-th^=majlis] .qb i{background:#c5572c}
+/* اختيار القائمة */
+.bld .tile .qk{position:absolute;z-index:3;top:.3em;left:.3em;min-width:1.7em;height:1.7em;display:none;place-items:center;border-radius:99px;background:#17120c;color:#ffcf24;border:.13em solid #fff;font:900 clamp(18px,2.2vw,26px)/1 var(--fd);padding:0 .3em .12em}html.tv .bld .tile .qk{font-size:calc(var(--u)*2)}
+.bld .tile.sel .qk{display:grid}.bld .tile{position:relative}.bld:has(.sel) .tile:not(.sel):not(:disabled){filter:brightness(.72)}html[data-th] .bld .tile.sel::after{box-shadow:inset 0 0 0 calc(4px + .2vw) #ffcf24!important}
+/* اللعبة الجاية */
+.nxu{justify-items:center}.nxu .nxi{width:min(46vw,300px);aspect-ratio:4/3;object-fit:cover;border-radius:var(--r2,20px);border:6px solid #fff;box-shadow:0 12px 30px #0005}html.tv .nxu .nxi{width:calc(var(--u)*33)}
+.nxl{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;list-style:none;margin:0;padding:0;font:700 clamp(14px,1.6vw,18px)/1.4 var(--fb)}html.tv .nxl{font-size:calc(var(--u)*1.6)}.nxl li{padding:.2em .9em .35em;border-radius:99px;background:var(--pn);color:var(--tx)}.nxl li.ok{opacity:.55;text-decoration:line-through}.nxl li.on{background:#ffcf24;color:#17120c}
+/* عرض المسرح: القائمة بدون اللعبة الكبيرة، فتاخذ الشاشة كلها */
+html.tv.mc .hub.bld>:is(h2,.note){display:block}html.tv.mc #stage .hub.bld .tile,html.tv.mc #stage .hub.bld .grps.one .tile{height:calc(var(--u)*15)!important}html.tv.mc #stage .hub.bld .tile span{font-size:calc(var(--u)*1.6)}
