@@ -5,6 +5,8 @@ const coin='<i class="ecn"></i>';
 const thumbs=()=>[...new Set(DECKS.map(d=>d.cover))].filter(c=>c&&c!=='sa');
 const OK=new Set();
 const G={
+/* ملعب وجدول يتعبى */
+grid:{bg:'#06301a,#1f8a4a',d:2500,h:()=>`<div class="e-gd">${N(9,i=>`<i style="--i:${[0,5,2,7,4,1,6,3,8][i]}" class="${i%2?'b':''}"></i>`)}</div><img class="e-gb" src="em/26bd.svg" alt="">`,s:[[80,'whoosh'],[380,'tap'],[620,'tap'],[860,'tap'],[1150,'hit'],[1160,'!']]},
 /* صورتين تتصادم وتطلع كلمة */
 reb:{bg:'#240b2e,#7a2f78',d:2400,h:()=>'<div class="e-rb a"><img src="em/2600.svg" alt=""></div><div class="e-rb b"><img src="em/1f415.svg" alt=""></div><div class="e-ps">+</div><div class="e-rr"></div>',s:[[80,'whoosh'],[420,'tap'],[820,'whoosh'],[1100,'bell'],[1110,'!']]},
 /* لوحة تنقلب خانة خانة */
