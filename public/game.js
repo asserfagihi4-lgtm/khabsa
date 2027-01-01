@@ -67,7 +67,7 @@ const TH={majlis:['مجلس','#c5572c','#2f6f63','linear-gradient(135deg,#7c1f24
 const PAL={majlis:['#c5572c','#e2a93b','#7c1f24','#2f6f63','#f7ecd8'],studio:['#ffd257','#fff','#ff4b3e','#1fc47c','#5b8bff'],stickers:['#ff3d2e','#2445d8','#fff','#0a7d5a','#ff8bc0'],cinema:['#fff','#ff6a2b','#34c7e8','#c9c9ce']};
 let th='pixel';
 /* التلفزيون: مقاسات كبيرة، وأي محتوى يزيد عن الشاشة يصغر لين يدخل */
-const noTouch=!(navigator.maxTouchPoints>0),tvOn=()=>{vsFit();const v=!isPhone&&innerWidth>=(TVUA||noTouch?761:900)&&innerWidth/innerHeight>1.3;document.documentElement.classList.toggle('tv',v);fit()};
+const noTouch=!(navigator.maxTouchPoints>0),tvOn=()=>{vsFit();const v=!isPhone&&innerWidth>=(TVUA||noTouch||/KhabsaTV/.test(navigator.userAgent)?761:900)&&innerWidth/innerHeight>1.3;document.documentElement.classList.toggle('tv',v);fit()};
 let fitR=0;const fitNow=()=>{const b=document.body,big=()=>stage.scrollHeight-stage.clientHeight>innerHeight*.012||stage.scrollWidth-stage.clientWidth>innerWidth*.012;stage.style.removeProperty('--fk');b.classList.remove('ovf');if(!document.documentElement.classList.contains('tv'))return;let k=1;while(k>.55&&big()){k-=.05;stage.style.setProperty('--fk',k.toFixed(2))}if(big())b.classList.add('ovf');nbFit()};
 const fit=()=>{cancelAnimationFrame(fitR);fitR=requestAnimationFrame(fitNow)};
 /* نوع العرض: عادي، أو مودرن بثلاث أشكال. البكسل يشتغل في العادي بس */

@@ -1,7 +1,7 @@
 // خادم خبصة: يعرض الموقع ويوصل الجوالات بالشاشة. بدون أي مكتبات. التشغيل: node server.js
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),zlib=require('zlib'),zc=new Map();
 const ROOT=path.join(__dirname,'public'),PORT=process.env.PORT||3000,MAX=2000,rooms=new Map();
-const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8'};
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8',apk:'application/vnd.android.package-archive'};
 const SEAT=/^([01]-\d{1,2}|h)$/,send=(r,m)=>r.write('data: '+JSON.stringify(m)+'\n\n');
 /* الرسم المباشر: سجل خطوات واحد لكل غرفة، يكبر بس. كل دفعة معها رقم بدايتها، فالمكرر يتجاهل والمتأخر ينتظر دوره */
 const OPS=9000,okOp=o=>Array.isArray(o)&&o.length>0&&o.length<=130&&o.every(n=>Number.isInteger(n)&&n>-2000&&n<4000);

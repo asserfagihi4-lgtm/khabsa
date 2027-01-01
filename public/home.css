@@ -66,3 +66,7 @@ html[data-th^=cinema] body.hm #stage .sgm button:not(.on){color:#3a1408}html[dat
 html:not(.tv):is([data-th^=majlis],[data-th^=cinema]) body.hm #stage .ftr{position:static;margin-top:6px}
 html.tv.mo[data-th^=cinema] body.hm #stage .home:not(:has(form.set)) .setup>.row{top:calc(50vh + var(--q)*34.5)}
 html[data-th^=cinema] body.hm #stage .scn.opn~.home.home.home :is(h1,.note){animation:shn .7s calc(var(--od,0s) + 1.1s) both!important}@keyframes shn{from{opacity:0}to{opacity:1}}
+/* التحديد بالريموت لازم يبان من بعيد */
+html.rmt body :focus-visible{outline:5px solid #fff!important;outline-offset:3px!important;box-shadow:0 0 0 12px #000b!important}html.rmt body .tile:focus-visible{transform:scale(1.05);z-index:3}
+html.rmt #full{display:none}html.rmt .seg input:focus-visible+span{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 12px #000b}
+html.tv .set input:not([type=radio]){min-height:min(54px,calc(var(--u)*4.3));padding-block:min(10px,calc(var(--u)*.6))}html.tv .set>button,html.tv .home form>button{min-height:min(68px,calc(var(--u)*4.6))!important}
