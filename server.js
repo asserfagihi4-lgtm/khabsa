@@ -1,7 +1,12 @@
 // خادم خبصة: يعرض الموقع ويوصل الجوالات بالشاشة. بدون أي مكتبات. التشغيل: node server.js
-const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),zlib=require('zlib'),zc=new Map();
+const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),zlib=require('zlib'),crypto=require('crypto'),zc=new Map();
 const ROOT=path.join(__dirname,'public'),PORT=process.env.PORT||3000,MAX=2000,rooms=new Map();
-const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8',apk:'application/vnd.android.package-archive',mp3:'audio/mpeg'};
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',txt:'text/plain; charset=utf-8',apk:'application/vnd.android.package-archive',mp3:'audio/mpeg',png:'image/png',jpg:'image/jpeg',webmanifest:'application/manifest+json; charset=utf-8'};
+/* نسخ مضغوطة جاهزة (pack.js يسويها قبل النشر)، عشان الخادم المجاني ما يضغط أول ما يصحى */
+const BR=path.join(__dirname,'br'),sha=d=>crypto.createHash('sha1').update(d).digest('hex').slice(0,16);
+/* رقم نسخة لكل ملف في الصفحة: المتصفح يحتفظ به وما يسأل عنه إلا إذا تغير */
+const ver=new Map(),vOf=f=>{try{const p=path.join(ROOT,f),m=fs.statSync(p).mtimeMs,c=ver.get(f);if(c?.m===m)return c.v;const v=sha(fs.readFileSync(p)).slice(0,8);ver.set(f,{m,v});return v}catch{return''}};
+const page=h=>h.replace(/(src|href)="([\w.-]+\.(?:js|css))"/g,(m,a,f)=>{const v=vOf(f);return v?`${a}="${f}?v=${v}"`:m});
 const SEAT=/^([01]-\d{1,2}|h)$/,send=(r,m)=>r.write('data: '+JSON.stringify(m)+'\n\n');
 /* الرسم المباشر: سجل خطوات واحد لكل غرفة، يكبر بس. كل دفعة معها رقم بدايتها، فالمكرر يتجاهل والمتأخر ينتظر دوره */
 const OPS=9000,okOp=o=>Array.isArray(o)&&o.length>0&&o.length<=130&&o.every(n=>Number.isInteger(n)&&n>-2000&&n<4000);
@@ -44,10 +49,12 @@ http.createServer((q,s)=>{
   if(p!==ROOT&&!p.startsWith(ROOT+path.sep))return bad(403);if(u.pathname.endsWith('/'))p=path.join(p,'index.html');
   /* ملفات مضغوطة، والمتصفح ما يعيد تحميل اللي ما تغيّر */
   fs.stat(p,(e,st)=>{if(e||!st.isFile())return bad(404);
-    const x=p.split('.').pop(),tag=`"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`,h={'Content-Type':MIME[x]||'application/octet-stream','Cache-Control':/^(webp|svg|woff2|mp3)$/.test(x)?'public,max-age=604800':'no-cache',ETag:tag,Vary:'Accept-Encoding'};
+    const x=p.split('.').pop(),idx=p===path.join(ROOT,'index.html'),tag=idx?`"${sha(page(fs.readFileSync(p,'utf8')))}"`:`"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`,h={'Content-Type':MIME[x]||'application/octet-stream','Cache-Control':/^(js|css)$/.test(x)&&g('v')&&g('v')===vOf(path.basename(p))?'public,max-age=31536000,immutable':/^(webp|svg|woff2|mp3|png|jpg)$/.test(x)?'public,max-age=604800':'no-cache',ETag:tag,Vary:'Accept-Encoding'};
     if(q.headers['if-none-match']===tag){s.writeHead(304,h);return s.end()}
-    const enc=/^(html|js|css|svg|txt)$/.test(x)?/\bbr\b/.test(q.headers['accept-encoding']||'')?'br':/\bgzip\b/.test(q.headers['accept-encoding']||'')?'gzip':'':'',key=p+tag+enc,out=b=>{if(enc)h['Content-Encoding']=enc;h['Content-Length']=b.length;s.writeHead(200,h);s.end(q.method==='HEAD'?undefined:b)};
+    const enc=/^(html|js|css|svg|txt|webmanifest)$/.test(x)?/\bbr\b/.test(q.headers['accept-encoding']||'')?'br':/\bgzip\b/.test(q.headers['accept-encoding']||'')?'gzip':'':'',key=p+tag+enc,out=b=>{if(enc)h['Content-Encoding']=enc;h['Content-Length']=b.length;s.writeHead(200,h);s.end(q.method==='HEAD'?undefined:b)};
     if(zc.has(key))return out(zc.get(key));
-    fs.readFile(p,(e,d)=>{if(e)return bad(404);if(!enc)return out(d);zlib[enc==='br'?'brotliCompress':'gzip'](d,(e,b)=>{if(e)return bad(500);if(zc.size>600)zc.clear();zc.set(key,b);out(b)})})});
+    fs.readFile(p,(e,d)=>{if(e)return bad(404);if(!enc)return out(d);if(idx)d=Buffer.from(page(d.toString()));
+      const keep=b=>{if(zc.size>600)zc.clear();zc.set(key,b);out(b)},zip=()=>enc==='br'?zlib.brotliCompress(d,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:5}},(e,b)=>e?bad(500):keep(b)):zlib.gzip(d,(e,b)=>e?bad(500):keep(b));
+      if(enc!=='br'||idx)return zip();fs.readFile(path.join(BR,sha(d)+'.br'),(e,b)=>e?zip():keep(b))})});
 }).listen(PORT,()=>{console.log('شغال على http://localhost:'+PORT);for(const a of Object.values(os.networkInterfaces()).flat())if(a.family==='IPv4'&&!a.internal)console.log('للجوالات على نفس الواي فاي: http://'+a.address+':'+PORT)});
 setInterval(()=>{for(const[c,R]of rooms)if(Date.now()-R.t>3*36e5&&!Object.values(R.subs).some(x=>x.size))rooms.delete(c)},6e5).unref();

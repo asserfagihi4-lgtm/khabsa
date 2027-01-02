@@ -65,6 +65,6 @@ function inkOn(root,cv,{send=null,log=null,w=1200}={}){
       send(s,o).then(k=>{bad=0;if(k<0){stop();return}ack=Math.max(ack,k);if(k<s&&fl<=1)sent=Math.min(sent,k)},()=>{bad++;sent=Math.min(sent,ack)}).finally(()=>{fl--;if(!dead&&!tm&&(sent<B.log.length||ack<sent&&!fl)){if(!fl&&ack<sent)sent=ack;tm=setTimeout(push,Math.min(1500,60+bad*250))}});
       if(sent<B.log.length&&!tm)tm=setTimeout(push,20)}}
   const iv=send?setInterval(()=>{if(!tm&&(buf.length||sent<B.log.length))push()},60):0;
-  const stop=()=>{if(dead)return;if(id!==null){id=null;cut();op([4])}dead=true;clearInterval(iv);clearTimeout(tm);sure()};
+  const stop=()=>{if(dead)return;setTimeout(()=>{if(!cv.isConnected)cv.width=cv.height=0},4000);if(id!==null){id=null;cut();op([4])}dead=true;clearInterval(iv);clearTimeout(tm);sure()};
   if(log?.length){B.feed(0,log);ack=sent=log.length}
   return{B,stop,push,get done(){return ack>=B.log.length&&!buf.length},restore(o){if(o.length>B.log.length&&!buf.length&&id===null){B.log=[];B.sk=[];B.feed(0,o);B.paint();ack=sent=o.length}}}}

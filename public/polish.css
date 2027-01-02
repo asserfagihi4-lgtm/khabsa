@@ -1,0 +1,84 @@
+/* ═══ صقل التجربة: القوائم والحركات والجوال ═══ */
+/* الصفحة ما تتحرك يمين ويسار وقت الهزة */
+html,body{overflow-x:clip}
+/* ───── الشريط فوق: زر واحد للإعدادات ───── */
+nav #vwb,nav #thb,nav #crb,nav #snd:not(.ask){display:none}
+html[data-th] nav .sm{min-height:44px;padding:8px 18px;font-size:16px;color:var(--tx);white-space:nowrap}
+html[data-th] nav .ask{color:var(--k)}html[data-th=stickers] nav .ask{color:#fff}
+html[data-th] body:not(.phone) nav #mnb{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}
+.phone #mnb{display:none}#mnb svg{width:24px;fill:currentColor;display:block}
+html.tv[data-th] nav .sm{font-size:calc(var(--v)*1.25);min-height:calc(var(--v)*2.9);padding:.3em 1.2em}html.tv[data-th] body:not(.phone) nav #mnb{width:calc(var(--v)*2.9);height:calc(var(--v)*2.9);min-height:0;padding:0}html.tv #mnb svg{width:60%}
+html[data-th] body[data-g=feud] nav .sm{background:#0b2466;color:#fff6dd;box-shadow:inset 0 0 0 1px #f4c04a66}html[data-th] body[data-g=feud] nav .ask{background:#f4c04a;color:#241503}
+html[data-th=majlis] nav .sm{background:#0000004d;color:#f3e6cf}html[data-th=majlis] nav .ask{background:var(--y);color:#2a1a14}
+html.mo[data-th] body:not(.phone) nav .sm:not(.ask){background:var(--bb);color:var(--bk)}
+@media(max-width:620px){html[data-th] body:not(.phone) nav .sm{font-size:14px;padding-inline:14px}html body:not(.phone) nav{gap:6px}}
+/* ───── نافذة الإعدادات ───── */
+.mnx{--sbg:var(--pn);position:relative;z-index:30;color:var(--tx)}
+.mnx .shs{transform:translateY(105%);visibility:hidden}.mnx .shb{opacity:0}
+.sheet .mnx.on .shs{transform:none;visibility:visible;transition-delay:0s}.sheet .mnx.on .shb{opacity:1}
+.mnx header{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}.mnx h3{margin:0;font:800 24px/1.4 var(--fd)}
+html .mnx .mx{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#8883;color:var(--tx);box-shadow:none}.mx svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round}
+html .mnx .stp button:active:not(:disabled),html .mnx .mx:active:not(:disabled){padding:0;transform:scale(.88)}
+.mnx .stp.t0 b,.mnx .stp.t0 i{color:var(--o)}.mnx .stp.t1 b,.mnx .stp.t1 i{color:var(--c)}
+@media(min-width:700px){.mnx .shs{inset:0;height:fit-content;width:min(520px,92vw);max-height:92vh;border-radius:30px;padding-bottom:20px;opacity:0;transform:translateY(24px) scale(.94);transition:transform .38s var(--spring),opacity .22s,visibility 0s .38s}.sheet .mnx.on .shs{opacity:1;transition-delay:0s}.mnx .grab{display:none}}
+html.tv .mnx .shs{width:min(880px,84vw);max-height:90vh;grid-template-columns:1.1fr 1fr;gap:10px 26px;padding:22px 26px 26px}html.tv .mnx .shs>:is(header,.dng){grid-column:1/-1}.ms{display:grid;gap:10px;align-content:start}html.tv .mnx :is(.sgm,.vwp,.thp){width:100%}
+@media(min-width:1500px){html.tv .mnx .shs{zoom:1.35;max-height:66vh;width:min(880px,66vw)}}@media(min-width:2400px){html.tv .mnx .shs{zoom:2.4;max-height:38vh;width:min(880px,38vw)}}
+/* ───── الانتقال: ستارتين تنفتح من النص، فيبان المحتوى أول ───── */
+html[data-th=stickers] #wipe{background:none;overflow:hidden}
+html[data-th=stickers] #wipe::before,html[data-th=stickers] #wipe::after{content:"";position:absolute;inset:-12vh auto -12vh -14vw;width:66vw;background:linear-gradient(90deg,var(--wp) calc(100% - 2.6vw),#fff 0 calc(100% - 1.4vw),#17120c 0);transform:skewX(-8deg);will-change:transform}
+html[data-th=stickers] #wipe::after{left:auto;right:-14vw;background:linear-gradient(270deg,#2445d8 calc(100% - 2.6vw),#fff 0 calc(100% - 1.4vw),#17120c 0)}
+html[data-th=stickers] #wipe.go{animation:wvis .52s both}html[data-th=stickers] #wipe.go::before{animation:wl .52s cubic-bezier(.7,0,.25,1) both}html[data-th=stickers] #wipe.go::after{animation:wr .52s cubic-bezier(.7,0,.25,1) both}
+@keyframes wvis{0%,99%{visibility:visible}100%{visibility:hidden}}@keyframes wl{to{transform:translateX(-76vw) skewX(-8deg)}}@keyframes wr{to{transform:translateX(76vw) skewX(-8deg)}}
+/* ───── دخول القوائم بالتتابع ───── */
+@keyframes tin{from{opacity:0;transform:translateY(26px) scale(.86)}}
+@keyframes rin{from{opacity:0;transform:translateX(26px)}}
+html:not(.lite) .hub .tile,html:not(.lite) .cats .tile,html:not(.lite) :is(.lvs,.wds,.suc,.nums)>button,html:not(.lite) .lobs .seat{animation:tin .5s var(--spring) backwards}
+html:not(.lite) :is(.board,.cats,.lvs,.wds,.suc,.nums,.seats)>:nth-child(2){animation-delay:.04s}html:not(.lite) :is(.board,.cats,.lvs,.wds,.suc,.nums,.seats)>:nth-child(3){animation-delay:.08s}html:not(.lite) :is(.board,.cats,.lvs,.wds,.suc,.nums)>:nth-child(4){animation-delay:.12s}html:not(.lite) :is(.board,.cats,.lvs,.suc,.nums)>:nth-child(5){animation-delay:.16s}html:not(.lite) :is(.board,.cats,.suc,.nums)>:nth-child(6){animation-delay:.2s}html:not(.lite) :is(.board,.cats,.suc,.nums)>:nth-child(7){animation-delay:.23s}html:not(.lite) :is(.board,.cats,.suc,.nums)>:nth-child(8){animation-delay:.26s}html:not(.lite) :is(.board,.cats,.suc,.nums)>:nth-child(n+9){animation-delay:.3s}
+html:not(.lite) .rules li{animation:rin .45s var(--spring) backwards}.rules li:nth-child(2){animation-delay:.08s}.rules li:nth-child(3){animation-delay:.16s}.rules li:nth-child(4){animation-delay:.24s}.rules li:nth-child(n+5){animation-delay:.32s}
+/* الكروت: تلمع وترتفع، وصورتها تكبر شوي */
+@media(hover:hover){html[data-th] #stage :is(.lvs,.wds,.suc,.nums)>button:hover:not(:disabled){transform:translateY(-5px) scale(1.025);filter:brightness(1.08)}html[data-th] .tile img{transition:transform .55s var(--spring),filter .3s}html[data-th] .tile:hover:not(:disabled) img{transform:scale(1.05)}}
+html[data-th] #stage :is(.lvs,.wds,.suc,.nums)>button{transition:transform .45s var(--spring),filter .25s}html[data-th] #stage :is(.lvs,.wds,.suc,.nums)>button:active:not(:disabled){transform:scale(.95);transition-duration:.1s}
+html[data-th] #stage .tile.pick{transform:scale(1.07)!important;z-index:2}
+/* ───── نتيجة اللعبة ───── */
+.rsl>*{transition:none;position:relative}.rsl .win{animation:rwin .7s .25s var(--spring) both}.rsl .los{animation:rlos .5s .25s both}.rsl .t0.win{box-shadow:0 0 0 6px var(--o),var(--sh2)!important}.rsl .t1.win{box-shadow:0 0 0 6px var(--c),var(--sh2)!important}
+.rsl .t0 h3{color:var(--o)!important}.rsl .t1 h3{color:var(--c)!important}.rsl h3{font-variant-numeric:tabular-nums}
+@keyframes rwin{from{transform:scale(.9)}to{transform:scale(1.035)}}@keyframes rlos{to{opacity:.72;transform:scale(.965)}}
+/* آخر الوقت: العداد ينبض */
+html:not(.lite) #clk.low:not(.off){animation:tik .5s infinite alternate ease-in-out}@keyframes tik{to{transform:scale(1.07)}}
+/* الصيحات ما تطلع برا الشاشة */
+#stage~#sh span{max-width:96vw;font-size:min(clamp(64px,13vw,170px),calc(165vw/var(--ln,6)))}#stage~#sh .big2{font-size:min(clamp(80px,17vw,230px),calc(165vw/var(--ln,6)))}html.tv #stage~#sh .big2{font-size:min(calc(var(--v)*12),calc(165vw/var(--ln,6)))}
+/* حروف الكيبورد على أزرار الجرس، لمن يلعب من كمبيوتر */
+html[data-kb] body:not(.hosted) .buzz>button::after{position:absolute;bottom:.55em;inset-inline-start:.7em;min-width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:.4em;background:#fff;color:#17120c;font:800 max(15px,calc(var(--u,8px)*1.3))/1 var(--fb);box-shadow:0 .16em 0 #0005;opacity:.92}
+html[data-kb] .buzz>button:first-child::after{content:"A"}html[data-kb] .buzz>button:last-child::after{content:"L"}
+/* ───── التلفزيون: شاشات الاختيار والتجهيز أكبر ───── */
+html.tv #stage .c[class=c]:has(>.lvs)>h2,html.tv #stage .c[class=c]:not(:has(.card,.opts,.hints,.duo,.seats,.buzz,.nums,form,.lvs,.suc,.chips,canvas,img,.big,.row))>h2{font-size:calc(var(--u)*5.6)}
+html.tv #stage .c[class=c]:not(:has(.card,.opts,.hints,.duo,.seats,.buzz,.nums,form,.suc,.chips,canvas,img))>.note{font-size:calc(var(--u)*2.15)}
+html.tv #stage .c[class=c]:not(:has(.card,.opts,.hints,.seats,.buzz,.nums,form,.suc,.chips,canvas,img))>button.main{font-size:calc(var(--u)*2.5)!important;min-height:calc(var(--u)*5.4)!important;padding-inline:1.9em!important}
+html.tv #stage .c[class=c]>.lvs .lv{min-height:calc(var(--u)*17)}html.tv #stage .c[class=c]>.lvs .lv b{font-size:calc(var(--u)*4.1)}html.tv #stage .c[class=c]>.lvs .lv small{font-size:calc(var(--u)*1.85)}
+html.tv #stage .wds .lv{min-height:calc(var(--u)*10.5)}html.tv #stage .wds .lv b{font-size:calc(var(--u)*4)}html.tv #stage .wds .lv small{font-size:calc(var(--u)*1.6)}
+html.tv #stage .seat>.sm{font-size:calc(var(--u)*1.35);min-height:calc(var(--u)*3);color:var(--k)}html[data-th] #stage .seat>button.sm{background:var(--y);color:var(--k)}
+/* ───── الجوال كشاشة لعب ───── */
+html:not(.tv) body:not(.phone) .hub>h2,html:not(.tv) body:not(.phone) .hub>.note,html:not(.tv) body:not(.phone) .hub>.hro{order:-3}
+@media(max-width:760px){
+  html:not(.tv) body:not(.phone) .hub:not(.bld)>.row{order:-2;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:calc(100% + 32px);margin-inline:-16px;padding:4px 16px 10px;scrollbar-width:none;gap:8px}.hub>.row::-webkit-scrollbar{display:none}
+  html:not(.tv) body:not(.phone) .hub:not(.bld)>.row button{flex:none;min-height:46px;padding:8px 18px;font-size:16px;white-space:nowrap}
+  html:not(.tv) body:not(.phone) .bld>.row{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px;border-radius:26px;background:var(--dock);box-shadow:var(--sh2)}html:not(.tv) .bld>.row .main{grid-column:1/-1}html:not(.tv) .bld>.row button{min-height:48px;padding:8px 10px;font-size:16px}
+  /* عدد فردي: الأخير ياخذ السطر كله */
+  html body:not([data-g=sure]) .lvs:not(.su3)>.lv:last-child:nth-child(odd){grid-column:1/-1;min-height:96px}
+  /* اضمنها: خانة الجواب فوق القائمة، وما تحتاج تنزل لها */
+  .su{display:flex;flex-direction:column;align-items:center}.su>.sum{order:1}.su>.sub{order:2}
+  .su .sut{gap:8px}.sup{padding:8px}.sub{gap:5px}.sua{min-height:38px;padding:3px 12px}
+  #stage .skw .lv,.tls button{touch-action:manipulation}
+}
+/* ألوان الرسم على الجوال أوسع للإصبع */
+@media(max-width:1100px){.tls .clr button{position:relative}.tls .clr button::before{content:"";position:absolute;inset:-8px -3px}}
+/* أزرار التوزيع: دائرة كاملة */
+html[data-th] .opt .ct button{width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;line-height:1;background:#8883;color:var(--tx);box-shadow:none;overflow:visible}html[data-th] .opt .ct button:active:not(:disabled){transform:scale(.88);background:#8886}html.tv[data-th] .opt .ct button{width:calc(var(--u)*3.8);height:calc(var(--u)*3.8);min-height:0}
+/* ───── جوال اللاعب وهو ينتظر ───── */
+.idp{gap:14px}.ptm{display:inline-block;padding:6px 20px 8px;border-radius:99px;color:var(--ko,#fff);font:800 18px/1.4 var(--fb)}
+.psc{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(340px,86vw);margin:10px auto 0}.psc>div{display:grid;justify-items:center;gap:2px;padding:12px 10px 14px;border-radius:22px;background:var(--pn);color:var(--tx);box-shadow:var(--sh);opacity:.8}.psc>.me{opacity:1;box-shadow:0 0 0 3px var(--o),var(--sh)}.psc>.me.t1{box-shadow:0 0 0 3px var(--c),var(--sh)}
+.psc b{font:700 16px/1.4 var(--fb);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.psc i{font:900 40px/1.1 var(--fd);color:var(--o)}.psc .t1 i{color:var(--c)}.psc.nw i{animation:bmp .5s}.pti{margin:10px 0 0;text-align:center;font:700 15px var(--fb);color:var(--nt)}
+.phone:not(.hp) #stage .row>button{min-height:62px;font-size:20px;flex:1 1 130px}.phone:not(.hp) #stage .c>.row{width:min(420px,100%)}
+@media(prefers-reduced-motion:reduce){.hub .tile,.cats .tile,.lvs>*,.wds>*,.suc>*,.nums>*,.rules li,.lobs .seat,.rsl>*,#clk.low,#wipe::before,#wipe::after{animation:none!important}}
+@media(max-width:600px){.gh span,.gk b{font-size:12.5px}body[data-g=feud] #stage small{font-size:13px}}
+@media(min-width:701px){.hints:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr;max-width:76%;margin:auto}}

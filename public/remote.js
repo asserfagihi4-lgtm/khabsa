@@ -29,5 +29,5 @@
       const s=Math.max(0,gap)+side*2.2+mid*.25;if(s<bs){bs=s;best=e}}
     if(best)go(best)});
   /* زر الرجوع: وسط اللعبة يطلّع للوحة بضغطتين، وبرّاها يرجع القرار للتطبيق */
-  window.khBack=()=>{const x=document.querySelector('#exit');if(x&&!x.hidden&&!document.body.classList.contains('vs')){document.body.classList.remove('idle');x.click();return 1}return 0};
+  window.khBack=()=>{const sb=document.querySelector('.sheet #mnu .mx');if(sb){sb.click();return 1}const x=document.querySelector('#exit');if(x&&!x.hidden&&!document.body.classList.contains('vs')){document.body.classList.remove('idle');x.click();return 1}return 0};
 })();
