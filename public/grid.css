@@ -45,3 +45,12 @@ html.tv.mo:not(.mc) body #stage .hub>.grps{grid-auto-flow:dense}
 @media(max-width:600px){.gb{padding:6px;--hh:70px;--h:100px}.gk i{width:15px}.gk b{font-size:11.5px}.gk span{gap:2px}}
 html.tv .gb{padding:calc(var(--u)*.9);--hh:calc(var(--u)*8);--h:calc(var(--u)*10.4)}html.tv .gh>:is(svg,img,i){height:calc(var(--u)*3.7)}html.tv .gk{gap:calc(var(--u)*.5)}html.tv .gk b{font-size:calc(var(--u)*1.2)}html.tv .gk i{width:calc(var(--u)*1.7)}html.tv .gk span{gap:calc(var(--u)*.35)}html.tv .gc b{font-size:calc(var(--u)*1.6)}
 html.tv #stage .gb .gc::before{aspect-ratio:1.08}html.tv #stage .gb .gc{padding:0 calc(var(--u)*1.7)}html.tv .gc b{font-size:calc(var(--u)*1.5);line-height:1.3}html.tv[data-th=majlis] .gb{--h:calc(var(--u)*9.5);--hh:calc(var(--u)*7.4)}
+/* ─── كروت اللاعبين المرسومة ─── */
+.pc{display:block;overflow:visible}.pc text{text-anchor:middle;font-family:Plex,"IBM Plex Sans",Arial,sans-serif;font-weight:700;direction:rtl}.pc .pn{fill:#fff}.pc .ps{fill:#fff}.pc .pp{fill:#1b1405}
+#stage .gb .gc.cd{padding:3%;overflow:visible}#stage .gb .gc.cd::before{display:none}.gc .pc{width:100%;height:auto;max-height:calc(var(--h)*.95)}#stage .gb .gc.ex .pc path[style]{fill:#4a5068!important}
+.gp .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.flip{perspective:1100px;width:min(210px,56vw)}.fi{position:relative;transform-style:preserve-3d;animation:flp 1s cubic-bezier(.3,1.3,.5,1) both}.fi .pc{width:100%;backface-visibility:hidden;filter:drop-shadow(0 12px 18px #0007)}
+.fi .bk{position:absolute;inset:3% 3%;border-radius:8%;background:repeating-linear-gradient(45deg,#ffffff1f 0 12px,#0000 12px 24px),var(--t);box-shadow:inset 0 0 0 6px #f2bb3c;transform:rotateY(180deg);backface-visibility:hidden}
+@keyframes flp{from{transform:rotateY(-180deg) scale(.5)}60%{transform:rotateY(10deg) scale(1.06)}}.shn{animation:shn 1.1s .9s ease-in-out both}@keyframes shn{from{transform:translateX(0)}to{transform:translateX(560px)}}
+html.tv .flip{width:calc(var(--u)*19.5)}html.tv #stage .gb .gc.cd{padding:calc(var(--u)*.3)}html.tv .gc .pc{max-height:calc(var(--h) - var(--u)*.6)}
+@media(prefers-reduced-motion:reduce){.fi,.shn{animation:none}.shn{display:none}}

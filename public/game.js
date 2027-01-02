@@ -267,11 +267,13 @@ const PLAY={
 async grid(){
   await BL.load();
   const lv=await wait(`<div class="c"><h2>أي مستوى تبون؟</h2><div class="lvs">${[[3,'سهل','نجوم يعرفهم الكل'],[2,'وسط','تبي متابع'],[1,'صعب','للخبراء بس'],['s','سعودي','فيه أنديتنا']].map(([v,a,b])=>`<button data-v="${v}" class="lv l${{3:1,2:2,1:3,s:0}[v]}" aria-label="${a}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>`);
-  const {top,side}=BL.make(lv),own=Array(9).fill(-1),who=Array(9).fill(''),used=new Set(),ttl=i=>`${BL.K[top[i%3]][0]} × ${BL.K[side[i/3|0]][0]}`,
+  const {top,side}=BL.make(lv),own=Array(9).fill(-1),who=Array(9).fill(''),pid=Array(9).fill(null),used=new Set(),ttl=i=>`${BL.K[top[i%3]][0]} × ${BL.K[side[i/3|0]][0]}`,
     ok=i=>BL.both(top[i%3],side[i/3|0]).filter(x=>!used.has(x)),
     LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],lit=new Set(),hd=(k,c)=>`<div class="gh ${c}">${BL.ic(k)}<span>${BL.K[k][0]}</span></div>`;
   let sel=-1,nw=-1,miss=0,t=0;const hp=[3,3],HT='<svg viewBox="0 0 24 22"><path d="M12 21C5 15 1 11.500 1 7a5.800 5.800 0 0 1 11-2.600A5.800 5.800 0 0 1 23 7c0 4.500-4 8-11 14z"/></svg>',lives=()=>`<div class="gk">${[0,1].map(i=>`<div class="t${i}" dir="rtl" role="img" aria-label="${tn(i)}: باقي ${hp[i]}"><b>${tn(i)}</b><span>${[0,1,2].map(j=>`<i class="${j<hp[i]?'':'no'}">${HT}</i>`).join('')}</span></div>`).join('')}</div>`;
-  const board=(act=0)=>`<div class="gb" dir="ltr">${lives()}${top.map(k=>hd(k,'u')).join('')}${side.map((k,y)=>hd(k,'s')+[0,1,2].map(x=>{const i=y*3+x;return own[i]>=0?`<div class="gc t${own[i]} ${i===nw?'nw':''} ${lit.has(i)?'li':''}" dir="rtl"><b>${esc(who[i])}</b></div>`:own[i]===-2?`<div class="gc ex" dir="rtl"><small>مثل</small><b>${esc(who[i])}</b></div>`:`<button class="gc ${i===sel?'sel':''}" data-v="c${i}" dir="rtl" aria-label="${esc(ttl(i))}" ${act?'':'disabled'}>${act?'+':''}</button>`}).join('')).join('')}</div>`;
+  const board=(act=0)=>`<div class="gb" dir="ltr">${lives()}${top.map(k=>hd(k,'u')).join('')}${side.map((k,y)=>hd(k,'s')+[0,1,2].map(x=>{const i=y*3+x;return own[i]>=0?`<div class="gc t${own[i]} ${i===nw?'nw':''} ${lit.has(i)?'li':''} cd" dir="rtl">${pcd(i,1)}</div>`:own[i]===-2?`<div class="gc ex cd" dir="rtl">${pcd(i,1)}</div>`:`<button class="gc ${i===sel?'sel':''}" data-v="c${i}" dir="rtl" aria-label="${esc(ttl(i))}" ${act?'':'disabled'}>${act?'+':''}</button>`}).join('')).join('')}</div>`;
+  /* الكرت المرسوم: قميص نادي الخانة، وعلم منتخبه ومركزه من البيانات */
+  const pcd=(i,mini)=>{const ks=[top[i%3],side[i/3|0]],x=pid[i],ty=k=>BL.K[k][1],has=q=>x==null?[]:BL.K.map((_,k)=>k).filter(k=>ty(k)===q&&BL.H[k].has(x)),cb=ks.find(k=>ty(k)==='c'),fl=ks.find(k=>ty(k)==='n')??has('n')[0],ps=ks.find(k=>ty(k)==='p')??has('p').pop();return PCARD({n:who[i],kit:cb!=null?BL.K[cb][2]:null,flag:fl!=null?BL.K[fl][2]:'',pos:ps!=null?BL.K[ps][2]:'',r:x,cl:has('c').map(k=>BL.K[k][0]),tt:[...has('b'),...has('t')].map(k=>BL.K[k][0].replace(/^فاز ب(ال)?/,(_,l)=>l||'')),t:own[i]===1?1:0,mini})};
   const view=(mid,act)=>`<div class="c gr">${board(act)}<div class="gp">${mid}</div></div>`;
   while(own.includes(-1)){
     sel=-1;nw=-1;const word=ww('اختاروا','اختار'),T0=t;
@@ -295,11 +297,11 @@ async grid(){
     if(won)who[sel]=v.n;else if(v.ps){shout('باس','var(--shn)');snd('no')}else{hp[t]--;show(view('<div class="gx" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32"/></svg></div>'),t);show2('wrong');bad(t);
       /* الحكم لهم: يقدرون يحسبونها إذا بياناتنا ناقصة */
       if(v.n&&await wait(view(`<h2>${esc(v.n)}</h2><p class="note">حسب بياناتنا ما ينطبق على: ${esc(ttl(sel))}</p><div class="row"><button class="main" data-v="">كملوا</button><button class="alt" data-v="1">إلا صح، احسبوها</button></div>`),t)){won=1;hp[t]++;who[sel]=v.n}else if(!v.n)await sleep(1300);if(!won&&!hp[t]&&hp[1-t]&&own.includes(-1)){show(view(`<h2>${tn(t)} ${ww('خلصت قلوبهم','خلصت قلوبه')}</h2><p class="note">${tn(1-t)} ${ww('يكملون لحالهم','يكمل لحاله')}</p>`),1-t);await sleep(2200)}}
-    if(won){if(v.i!=null)used.add(v.i);own[sel]=t;nw=sel;miss=0;const nl=LN.filter(l=>l.includes(sel)&&l.every(i=>own[i]===t));nl.flat().forEach(i=>lit.add(i));show(view(`<h2>${esc(who[sel])}</h2><p class="note">${nl.length?`خط كامل! نقطتين زيادة لـ ${tn(t)}`:`صح! الخانة لـ ${tn(t)}`}</p>`),t);show2('clap');add(t,1);
-      if(nl.length){await sleep(900);add(t,2*nl.length,1);shout('خط كامل!',TC[t],1);show2('bell')}await sleep(1700)}
+    if(won){if(v.i!=null)used.add(v.i);pid[sel]=v.i??null;own[sel]=t;nw=sel;miss=0;const nl=LN.filter(l=>l.includes(sel)&&l.every(i=>own[i]===t));nl.flat().forEach(i=>lit.add(i));show(view(`<h2 class="vh">${esc(who[sel])}</h2><div class="flip"><div class="fi"><i class="bk" style="--t:${TC[t]}"></i>${pcd(sel)}</div></div><p class="note">${nl.length?`خط كامل! نقطتين زيادة لـ ${tn(t)}`:`صح! الخانة لـ ${tn(t)}`}</p>`),t);show2('clap');add(t,1);
+      if(nl.length){await sleep(900);add(t,2*nl.length,1);shout('خط كامل!',TC[t],1);show2('bell')}await sleep(nl.length?1900:2800)}
     else if(v.ps&&++miss>=4&&own.includes(-1)){miss=0;if(!await wait(view(`<h2>صعبت عليكم؟</h2><p class="note">${own.filter(x=>x===-1).length} خانات باقية</p><div class="row"><button class="main" data-v="1">نكمل</button><button class="alt" data-v="">ورّونا الحل</button></div>`),null))break}
     if(!hp[0]&&!hp[1])break;t=hp[1-T0]?1-T0:T0}
-  own.forEach((o,i)=>{if(o===-1){const x=ok(i)[0];own[i]=-2;who[i]=x>=0?BL.N[x]:'؟';if(x>=0)used.add(x)}});nw=-1;
+  own.forEach((o,i)=>{if(o===-1){const x=ok(i)[0];own[i]=-2;who[i]=x>=0?BL.N[x]:'؟';if(x>=0){used.add(x);pid[i]=x}}});nw=-1;
   await wait(view(`<h2>${own.includes(-2)?'هذي أمثلة للباقي':'اكتمل الجدول!'}</h2><p class="note">${tn(0)} ${g[0]}، ${tn(1)} ${g[1]}</p><div class="row"><button class="main" data-v="1" autofocus>النتيجة</button></div>`),null);
 },
 async race(){
