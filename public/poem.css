@@ -14,3 +14,5 @@ html.tv .pm .wn{font-size:calc(var(--u)*1.9)}html.tv .pm .pt{font-size:calc(var(
 html.tv .ps small{font-size:calc(var(--u)*1.5)}html.tv .ps h2{font-size:calc(var(--u)*6)}html.tv .ps p{font-size:calc(var(--u)*2)}
 .e-pm{position:absolute;left:50%;top:50%;width:64vw;height:30vw;margin:-15vw -32vw;border-radius:1.2vw;background:#fbe9c4;box-shadow:0 0 0 .6vw #d9a441;display:grid;grid-template-columns:1fr 1fr;gap:3vw 5vw;align-content:center;padding:0 5vw;animation:e-pm .9s cubic-bezier(.3,0,.2,1) both}.e-pm i{height:1.6vw;border-radius:9vw;background:#7a2a1c;transform-origin:100% 50%;animation:e-pl .45s calc(.6s + var(--i)*.18s) both}.e-pm b{position:absolute;inset:0;display:grid;place-items:center;font:900 22vw/1 var(--fd);color:#c9402b;animation:e-wq .6s 1.15s cubic-bezier(.2,1.6,.4,1) both}@keyframes e-pm{from{transform:scaleX(0)}}@keyframes e-pl{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.pv.fr .pb span,.ps h2{animation:none}}
+.ps em{font:700 14px/1.5 var(--fb);opacity:.75}html.tv .ps em{font-size:calc(var(--u)*1.3)}
+@media(min-width:761px){body[data-g=poem] .lvs{grid-template-columns:repeat(3,1fr)}}

@@ -272,8 +272,8 @@ const PLAY={
 /* ═══ ألغاز البدو ═══ */
 async poem(){
   if(!window.POEM)await need('poem.js');
-  const Q=POEM.split('\n').map(l=>{const[l0,a,x,y,h,e]=l.split('|'),A=a.split('/');return{l:+l0,a:A[0],A,v:[...x.split('~'),...y.split('~')],h,e}}),by=(l,n)=>draw('poem'+l,Q.filter(q=>q.l===l),n),
-    qs=[...by(1,3),...by(2,3),...by(3,2)],N=qs.length,G0=gen,TOT=90;
+  const Q=POEM.split('\n').map(l=>{const[l0,a,x,y,h,e,src]=l.split('|'),A=a.split('/');return{l:+l0,a:A[0],A,v:[...x.split('~'),...y.split('~')],h,e,src}}),got=new Set(),by=(l,n)=>{const o=draw('poem'+l,Q.filter(q=>q.l===l),n,q=>got.has(norm(q.a)));o.forEach(q=>got.add(norm(q.a)));return o},
+    md=await wait(`<div class="c"><h2>أي ألغاز تبون؟</h2><div class="lvs">${[['n','بالعامي','سهلة وتصعب شوي شوي','l1'],['t','تراث العرب','أبيات عمرها مئات السنين','l3'],['m','مشكّل','من الاثنين','l2']].map(([v,a,b,k])=>`<button data-v="${v}" class="lv ${k}" aria-label="${a}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>`),qs=md==='t'?by(4,8):md==='m'?[...by(1,2),...by(2,2),...by(4,3),...by(3,1)]:[...by(1,3),...by(2,3),...by(3,2)],N=qs.length,G0=gen,TOT=90;
   await all(`<h2>ألغاز البدو</h2><p class="note">الحل مخفي بين الأبيات. اللي يعرفه يضغط الجرس، والغلط يوقفكم 5 ثواني بس. كل لغز أصعب من اللي قبله</p>`,null,'ابدأ');
   for(let r=0;r<N;r++){
     const q=qs[r],last=r===N-1,P=last?2:1;let left=TOT,hn=0,w=null,end=0,fr=1,T0=null,tried=[];const lock=[0,0],
@@ -296,7 +296,7 @@ async poem(){
         d=>{tell(q.a,[['y!','صح','main'],['n!','غلط','c0']],1);startT(15,()=>d(0))});
       if(ok)w=t;else{lock[t]=Date.now()+5900;show2('wrong');shout('غلط!','var(--shn)');await zz(900);await still(G0)}}
     const give=x=>{add(x,P);show2('clap')};if(w!==null)give(w);
-    const z=await live(`<div class="c pm pe">${top}${vs('lit')}<div class="ps"><small>الحل</small><h2>${esc(q.a)}</h2><p>${esc(q.e)}</p></div><div class="row"><button class="main" data-v="" autofocus>${last?'النتيجة':'اللغز اللي بعده'}</button>${w===null?[0,1].map(t=>`<button class="c${t}" data-v="${t}">${tn(t)} ${ww('جابوه','جابه')}</button>`).join(''):''}</div></div>`,w,(v,d)=>d(v));
+    const z=await live(`<div class="c pm pe">${top}${vs('lit')}<div class="ps"><small>الحل</small><h2>${esc(q.a)}</h2><p>${esc(q.e)}</p>${q.src?`<em>${esc(q.src)}</em>`:''}</div><div class="row"><button class="main" data-v="" autofocus>${last?'النتيجة':'اللغز اللي بعده'}</button>${w===null?[0,1].map(t=>`<button class="c${t}" data-v="${t}">${tn(t)} ${ww('جابوه','جابه')}</button>`).join(''):''}</div></div>`,w,(v,d)=>d(v));
     if(z!=='')give(+z);
   }
 },
