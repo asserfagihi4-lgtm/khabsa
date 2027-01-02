@@ -272,12 +272,12 @@ const PLAY={
 /* ═══ ألغاز البدو ═══ */
 async poem(){
   if(!window.POEM)await need('poem.js');
-  const Q=POEM.split('\n').map(l=>{const[l0,a,x,y,h,e,src]=l.split('|'),A=a.split('/');return{l:+l0,a:A[0],A,v:[...x.split('~'),...y.split('~')],h,e,src}}),got=new Set(),by=(l,n)=>{const o=draw('poem'+l,Q.filter(q=>q.l===l),n,q=>got.has(norm(q.a)));o.forEach(q=>got.add(norm(q.a)));return o},
-    md=await wait(`<div class="c"><h2>أي ألغاز تبون؟</h2><div class="lvs">${[['n','بالعامي','سهلة وتصعب شوي شوي','l1'],['t','تراث العرب','أبيات عمرها مئات السنين','l3'],['m','مشكّل','من الاثنين','l2']].map(([v,a,b,k])=>`<button data-v="${v}" class="lv ${k}" aria-label="${a}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>`),qs=md==='t'?by(4,8):md==='m'?[...by(1,2),...by(2,2),...by(4,3),...by(3,1)]:[...by(1,3),...by(2,3),...by(3,2)],N=qs.length,G0=gen,TOT=90;
+  const Q=POEM.split('\n').map(l=>{const[l0,a,x,y,h,e,src]=l.split('|'),A=a.split('/');return{l:+l0,a:A[0],A,v:[...x.split('~'),...y.split('~')].filter(Boolean),h,e,src}}),got=new Set(),by=(l,n)=>{const o=draw('poem'+l,Q.filter(q=>q.l===l),n,q=>got.has(norm(q.a)));o.forEach(q=>got.add(norm(q.a)));return o},
+    md=await wait(`<div class="c"><h2>أي ألغاز تبون؟</h2><div class="lvs">${[['n','شاعر بدون مليون','قصايد قناة سعيد','l1'],['t','تراث العرب','أبيات عمرها مئات السنين','l3'],['m','مشكّل','من الاثنين','l2']].map(([v,a,b,k])=>`<button data-v="${v}" class="lv ${k}" aria-label="${a}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>`),qs=md==='t'?by(4,8):md==='m'?[...by(1,2),...by(2,2),...by(4,3),...by(3,1)]:[...by(1,3),...by(2,3),...by(3,2)],N=qs.length,G0=gen,TOT=90;
   await all(`<h2>ألغاز البدو</h2><p class="note">الحل مخفي بين الأبيات. اللي يعرفه يضغط الجرس، والغلط يوقفكم 5 ثواني بس. كل لغز أصعب من اللي قبله</p>`,null,'ابدأ');
   for(let r=0;r<N;r++){
     const q=qs[r],last=r===N-1,P=last?2:1;let left=TOT,hn=0,w=null,end=0,fr=1,T0=null,tried=[];const lock=[0,0],
-      vs=(x='')=>`<div class="pv ${fr?'fr':''} ${x}"><i class="sd" aria-hidden="true"></i><div class="pb"><span>${esc(q.v[0])}</span><span>${esc(q.v[1])}</span></div><div class="pb"><span>${esc(q.v[2])}</span><span>${esc(q.v[3])}</span></div><i class="sd" aria-hidden="true"></i></div>`,
+      vs=(x='')=>`<div class="pv ${fr?'fr':''} ${x}"><i class="sd" aria-hidden="true"></i>${q.v.map((s,i)=>i%2?'':`<div class="pb"><span>${esc(s)}</span><span>${esc(q.v[i+1])}</span></div>`).join('')}<i class="sd" aria-hidden="true"></i></div>`,
       hint=()=>[hn>0?`<span>تلميح: ${esc(q.h)}</span>`:'',hn>1?`<b>${q.a.split(' ').map(x=>x.startsWith('ال')&&x.length>3?'ال'+x[2]+' _'.repeat(x.length-3):x[0]+' _'.repeat(x.length-1)).join('   ')}</b>`:''].join(''),
       top=`<div class="rbt"><span>اللغز ${r+1} من ${N}${last?'، دبل بوينت':''}</span><b>+${P}</b></div>`;
     while(w===null&&!end){
