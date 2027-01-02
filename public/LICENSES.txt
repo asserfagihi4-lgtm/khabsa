@@ -89,3 +89,5 @@ fonts/khabsa-b.woff2: مقتطع من Baloo Bhaijaan 2، رخصة SIL OFL 1.1 (E
 
 جدول اللاعبين (ball.js): أسماء وتصنيفات اللاعبين من ويكيبيديا، CC BY-SA 4.0
 - Adidas soccer ball on a grass pitch (Unsplash).jpg | Peter Glaser | CC0 | https://commons.wikimedia.org/wiki/File:Adidas_soccer_ball_on_a_grass_pitch_(Unsplash).jpg
+
+مين أنا؟ (who.js): مسيرة اللاعبين من ويكيبيديا، CC BY-SA 4.0. شعارات الأندية علامات مملوكة لأنديتها، وتتحمل من ويكيبيديا وقت اللعب وما هي محفوظة هنا

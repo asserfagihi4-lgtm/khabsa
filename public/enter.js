@@ -5,6 +5,8 @@ const coin='<i class="ecn"></i>';
 const thumbs=()=>[...new Set(DECKS.map(d=>d.cover))].filter(c=>c&&c!=='sa');
 const OK=new Set();
 const G={
+/* دروع تدور وتوقف على علامة استفهام */
+who:{bg:'#0b2f42,#1f6a8a',d:2400,h:()=>`${N(6,i=>`<i class="e-wd" style="--a:${i*60}deg;--f:${['#ff5a3c','#ffd257','#2f6bff','#1f8a6d','#fff','#c9402b'][i]}"></i>`)}<b class="e-wq">؟</b>`,s:[[80,'whoosh'],[500,'tap'],[800,'tap'],[1100,'hit'],[1110,'!']]},
 /* ملعب وجدول يتعبى */
 grid:{bg:'#06301a,#1f8a4a',d:2500,h:()=>`<div class="e-gd">${N(9,i=>`<i style="--i:${[0,5,2,7,4,1,6,3,8][i]}" class="${i%2?'b':''}"></i>`)}</div><img class="e-gb" src="em/26bd.svg" alt="">`,s:[[80,'whoosh'],[380,'tap'],[620,'tap'],[860,'tap'],[1150,'hit'],[1160,'!']]},
 /* صورتين تتصادم وتطلع كلمة */

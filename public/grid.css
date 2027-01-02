@@ -25,12 +25,11 @@ html.tv #stage .gp .ans :is(input,button){min-height:calc(var(--u)*4);font-size:
 .e-gd{position:absolute;left:50%;top:50%;width:74vh;height:74vh;margin:-37vh;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vh}.e-gd i{border-radius:1.6vh;background:#ff5a3c;animation:e-gd .45s calc(.2s + var(--i)*.1s) cubic-bezier(.2,1.5,.4,1) both;opacity:.9}.e-gd i.b{background:#2f6bff}@keyframes e-gd{from{transform:scale(0) rotate(-30deg)}}
 .e-gb{position:absolute;left:50%;top:50%;width:46vh;height:46vh;margin:-23vh;animation:e-gb .7s .55s cubic-bezier(.3,0,.5,1) both}@keyframes e-gb{from{transform:translate(70vw,-60vh) scale(.3) rotate(900deg)}}
 @media(prefers-reduced-motion:reduce){#stage .gb .gc.nw,.gx svg{animation:none}}
-/* لوحة الألعاب: 7 ألعاب بدون جوالات، والجديدة تاخذ خانتين */
-.grps .g0 .tile[data-v=grid]{grid-column:span 2}.tv .grps .g0 .board{grid-template-columns:repeat(4,1fr)}.tv .grps:not(.one){grid-template-columns:4fr 5fr!important}
+/* لوحة الألعاب: 8 بدون جوالات و9 بجوالات */
+.tv .grps .g0 .board{grid-template-columns:repeat(4,1fr)}.tv .grps:not(.one){grid-template-columns:4fr 5fr!important}
 @media(min-width:561px){html:not(.tv) .grps .g0 .board,html .grps.one .g0 .board{grid-template-columns:repeat(4,1fr)}}
 html.tv.mo body #stage .hub>.grps:not(.one){grid-template-columns:repeat(6,1fr)!important}html.tv.mo body #stage .hub .grps.one{grid-template-columns:repeat(4,1fr)}html.tv.mo:not(.mc) body #stage .hub .tile.new{grid-column:span 2}
-html.tv.mc body #stage .hub>.grps:not(.one){grid-template-columns:repeat(8,1fr)!important}html.tv.mc body #stage .hub .grps.one{grid-template-columns:repeat(7,1fr)}html.tv.mc body #stage .hub .tile[data-v=grid],html.tv.mc body #stage .hub .tile.new{grid-column:auto}
-html:not(.tv) .tile[data-v=grid] img{object-fit:cover}
+html.tv.mc body #stage .hub>.grps:not(.one){grid-template-columns:repeat(9,1fr)!important}html.tv.mc body #stage .hub .grps.one{grid-template-columns:repeat(8,1fr)}html.tv.mc body #stage .hub .tile.new{grid-column:auto}
 html[data-th] .gp h2{line-height:1.45!important}html[data-th] .gp .note{line-height:1.5}.grps .g0 .tile[data-v=grid] img{object-position:50% 62%}
 html.tv.mo:not(.mc) body #stage .hub>.grps{grid-auto-flow:dense}
 /* ─── شكل الكروت: لوحة غامقة، وكل خانة كرت لاعب ─── */
