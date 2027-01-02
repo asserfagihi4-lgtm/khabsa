@@ -269,6 +269,37 @@ const BL={K:null,N:[],load(){return this.p??=new Promise((r,z)=>{const s=documen
     return`<svg class="kt" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="${P}"/></clipPath><g clip-path="url(#${id})"><path fill="${a}" d="M0 0h64v64H0z"/>${b?m==='|'?`<path fill="${b}" d="M17 0h6v64h-6zM29 0h6v64h-6zM41 0h6v64h-6zM0 0h10v64H0zM54 0h10v64H54z"/>`:m==='!'?`<path fill="${b}" d="M24 0h16v64H24z"/>`:m==='/'?`<path fill="${b}" d="M17 0h47v64z"/>`:`<path fill="${b}" d="M0 0h11v64H0zM53 0h11v64H53zM20 4h24v8H20z"/>`:''}</g><path d="${P}" fill="none" stroke="#ffffff73" stroke-width="2" stroke-linejoin="round"/></svg>`}};
 /* ───── الألعاب ───── */
 const PLAY={
+/* ═══ ألغاز البدو ═══ */
+async poem(){
+  if(!window.POEM)await need('poem.js');
+  const Q=POEM.split('\n').map(l=>{const[l0,a,x,y,h,e]=l.split('|'),A=a.split('/');return{l:+l0,a:A[0],A,v:[...x.split('~'),...y.split('~')],h,e}}),by=(l,n)=>draw('poem'+l,Q.filter(q=>q.l===l),n),
+    qs=[...by(1,3),...by(2,3),...by(3,2)],N=qs.length,G0=gen,TOT=90;
+  await all(`<h2>ألغاز البدو</h2><p class="note">الحل مخفي بين الأبيات. اللي يعرفه يضغط الجرس، والغلط يوقفكم 5 ثواني بس. كل لغز أصعب من اللي قبله</p>`,null,'ابدأ');
+  for(let r=0;r<N;r++){
+    const q=qs[r],last=r===N-1,P=last?2:1;let left=TOT,hn=0,w=null,end=0,fr=1,T0=null,tried=[];const lock=[0,0],
+      vs=(x='')=>`<div class="pv ${fr?'fr':''} ${x}"><i class="sd" aria-hidden="true"></i><div class="pb"><span>${esc(q.v[0])}</span><span>${esc(q.v[1])}</span></div><div class="pb"><span>${esc(q.v[2])}</span><span>${esc(q.v[3])}</span></div><i class="sd" aria-hidden="true"></i></div>`,
+      hint=()=>[hn>0?`<span>تلميح: ${esc(q.h)}</span>`:'',hn>1?`<b>${q.a.split(' ').map(x=>x.startsWith('ال')&&x.length>3?'ال'+x[2]+' _'.repeat(x.length-3):x[0]+' _'.repeat(x.length-1)).join('   ')}</b>`:''].join(''),
+      top=`<div class="rbt"><span>اللغز ${r+1} من ${N}${last?'، دبل بوينت':''}</span><b>+${P}</b></div>`;
+    while(w===null&&!end){
+      const v=await live(`<div class="c pm"><h2 class="vh">اللغز ${r+1}</h2>${top}${vs()}<p class="note wn" id="wn">${hint()}</p><div class="buzz"><button data-v="0">${tn(0)}</button><button data-v="1">${tn(1)}</button></div><p class="note pt" id="pt">${tried.length?'غلط: '+tried.map(esc).join('، '):''}</p><div class="row">${CLK}<button data-v="k">تلميح</button><button data-v="s">محد عرفه</button></div></div>`,null,
+        (v,d)=>{if(v==='k'){hn=Math.min(2,hn+1);$('#wn').innerHTML=hint();snd('bell');if(hn>1)stage.querySelector('[data-v=k]')?.remove();return snap()}if(v==='s')return d('s');T0?.(+v)},d=>{
+          const hit=t=>{t=+t;if(Date.now()<lock[t])return;if(T)left=T.left;d(String(t))};T0=hit;
+          tell(q.a);buzzOn(hit,null,'عرفت اللغز؟ اضغط الجرس');startT(left,()=>d('s'),TOT);
+          const iv=setInterval(()=>{if(!$('#pt')||gen!==G0)return clearInterval(iv);
+            for(const t of[0,1]){const b=stage.querySelector(`.buzz [data-v="${t}"]`),k=Math.ceil((lock[t]-Date.now())/1000);if(b){b.classList.toggle('lk',k>0);b.textContent=k>0?`${tn(t)} ${k}`:tn(t)}}
+            if(!T)return;const h=T.left<=35?2:T.left<=62?1:0;if(h>hn){hn=h;$('#wn').innerHTML=hint();snd('bell');if(hn>1)stage.querySelector('[data-v=k]')?.remove();snap()}},200)});
+      Net.cb=null;T0=null;idle();fr=0;if(v==='s'){end=1;break}
+      const t=+v;show2('bell');shout(tn(t),TC[t],1);
+      const ok=await live(`<div class="c pm"><h2 class="vh">${tn(t)}</h2>${top}${vs()}<p class="note wn">${hint()}</p><div class="wg">${CLK}<div><h3>${tn(t)}</h3><p class="note">وش الحل؟</p></div><form class="ans"><input id="a" maxlength="40" autocomplete="off" autofocus placeholder="اكتبوا الحل" aria-label="الحل"><button class="main" data-v="go">جاوبوا</button></form></div></div>`,t,(v,d)=>{
+          const a=$('#a').value.trim();if(v==='y!')return d(1);if(v==='n!'){if(a)tried.push(a);return d(0)}
+          const x=norm(a);if(x.length<2)return;if(q.A.some(n=>{n=norm(n);return n===x||x.length>3&&near(n,x)}))return d(1);tried.push(a);d(0)},
+        d=>{tell(q.a,[['y!','صح','main'],['n!','غلط','c0']],1);startT(15,()=>d(0))});
+      if(ok)w=t;else{lock[t]=Date.now()+5900;show2('wrong');shout('غلط!','var(--shn)');await zz(900);await still(G0)}}
+    const give=x=>{add(x,P);show2('clap')};if(w!==null)give(w);
+    const z=await live(`<div class="c pm pe">${top}${vs('lit')}<div class="ps"><small>الحل</small><h2>${esc(q.a)}</h2><p>${esc(q.e)}</p></div><div class="row"><button class="main" data-v="" autofocus>${last?'النتيجة':'اللغز اللي بعده'}</button>${w===null?[0,1].map(t=>`<button class="c${t}" data-v="${t}">${tn(t)} ${ww('جابوه','جابه')}</button>`).join(''):''}</div></div>`,w,(v,d)=>d(v));
+    if(z!=='')give(+z);
+  }
+},
 /* ═══ مين أنا؟ ═══ */
 async who(){
   const lv=await wait(`<div class="c"><h2>أي مستوى تبون؟</h2><div class="lvs">${[['1','سهل','نجوم يعرفهم الكل','l1'],['2','وسط','تبي متابع','l2'],['3','صعب','للخبراء بس','l3'],['s','سعودي','لاعبين منتخبنا','l0'],['0','مشكّل','من كل المستويات','l0']].map(([v,a,b,k])=>`<button data-v="${v}" class="lv ${k}" aria-label="${a}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>`);
@@ -756,12 +787,12 @@ function lobby(){
   let was='';Net.cb=()=>{const n=JSON.stringify(Net.on);if(n!==was){was=n;snd('ok');const e=$('#ss');if(e)e.innerHTML=h()}};
   stage.onclick=e=>{if(e.target.dataset.v){Net.cb=null;enter()}};snap()}
 /* عرض المسرح: لعبة وحدة كبيرة، تتبدل لحالها أو بالتأشير على غلاف */
-const DESC={who:'المسيرة تطلع نادي نادي، والأسرع يعرفه',grid:'لاعب واحد يجمع الشرطين',reb:'صورتين أو أكثر، اجمعوها وتطلع كلمة',feud:'أشهر الأجوبة مخفية ورا اللوحة، والأسرع يبدأ',sure:'كل ما كان جوابكم أصعب زادت نقاطكم. وانتبهوا من الفخ',race:'واحد ضد واحد، سمّوا الصور قبل يخلص وقتكم',hint:'كل تلميح يكشف الجواب أكثر ويخصم من نقاطكم',hide:'اكشفوا كلمات العبارة وقولوها قبل خصمكم',bid:'زاودوا على خويكم، كم يقدر يعدد؟',code:'تلميح من كلمة وحدة، وخويك يجيب الكلمة السرية',act:'مثّل بدون كلام، وفريقك يخمن',sketch:'ارسم من جوالك والرسمة تطلع هنا لحظة بلحظة',mind:'هل تفكرون نفس الشي؟',coin:'واثقين من الجواب؟ حطوا قروشكم عليه',num:'خمنوا الرقم، والأقرب ياخذها',read:'وش بيختار خويك؟ ورّونا كم تعرفونه',risk:'تمثيل ومخاطرة، والخصم ينتظر غلطتكم'};
+const DESC={poem:'لغز بقصيدة، واللي يفكه يضغط الجرس',who:'المسيرة تطلع نادي نادي، والأسرع يعرفه',grid:'لاعب واحد يجمع الشرطين',reb:'صورتين أو أكثر، اجمعوها وتطلع كلمة',feud:'أشهر الأجوبة مخفية ورا اللوحة، والأسرع يبدأ',sure:'كل ما كان جوابكم أصعب زادت نقاطكم. وانتبهوا من الفخ',race:'واحد ضد واحد، سمّوا الصور قبل يخلص وقتكم',hint:'كل تلميح يكشف الجواب أكثر ويخصم من نقاطكم',hide:'اكشفوا كلمات العبارة وقولوها قبل خصمكم',bid:'زاودوا على خويكم، كم يقدر يعدد؟',code:'تلميح من كلمة وحدة، وخويك يجيب الكلمة السرية',act:'مثّل بدون كلام، وفريقك يخمن',sketch:'ارسم من جوالك والرسمة تطلع هنا لحظة بلحظة',mind:'هل تفكرون نفس الشي؟',coin:'واثقين من الجواب؟ حطوا قروشكم عليه',num:'خمنوا الرقم، والأقرب ياخذها',read:'وش بيختار خويك؟ ورّونا كم تعرفونه',risk:'تمثيل ومخاطرة، والخصم ينتظر غلطتكم'};
 const hero=([id,cv,nm])=>`<img src="img/${cv}.webp" alt=""><div><h3>${nm}</h3><p>${DESC[id]||''}</p><div><button class="main" data-v="${id}">ابدؤوا</button><small>${NOPH.includes(id)?'بدون جوالات':'تحتاج جوالات'}</small></div></div>`;
 function heroOn(id){const q=gen;let hold=0;const set=k=>{const x=GAMES.find(y=>y[0]===k);if(!x||k===id&&$('.hero-on'))return;id=k;$('.hro').innerHTML=hero(x);stage.querySelectorAll('.board .tile').forEach(b=>b.classList.toggle('hero-on',b.dataset.v===k))};set(id);
   const over=e=>{const b=e.target.closest?.('.board .tile:not(:disabled)');if(b&&q===gen){hold=Date.now()+15000;set(b.dataset.v)}};const h=$('.hub');h.addEventListener('pointerover',over);h.addEventListener('focusin',over);
   const iv=setInterval(()=>{if(q!==gen||!h.isConnected)return clearInterval(iv);if(document.hidden||Date.now()<hold||$('.pick'))return;const l=GL().filter(x=>S.done[x[0]]==null).map(x=>x[0]);if(l.length)set(l[(l.indexOf(id)+1)%l.length])},7000)}
-const grps=()=>`<div class="grps ${ww('','one')}">${[[ww('بدون جوالات','ألعاب الاثنين'),ww('العبوها من الشاشة بس','صوروا الباركود ويصير جوالكم الزر'),GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].slice(0,S.duo?1:2).map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${id==='sketch'?'new':id==='who'?'ntg':''} ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span><b class="qk"></b>${i?'<u class="phb" title="تحتاج جوالات"></u>':''}${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}</div></section>`).join('')}</div>`;
+const grps=()=>`<div class="grps ${ww('','one')}">${[[ww('بدون جوالات','ألعاب الاثنين'),ww('العبوها من الشاشة بس','صوروا الباركود ويصير جوالكم الزر'),GAMES.filter(x=>NOPH.includes(x[0]))],['تحتاج جوالات','الجواب السري على جوال كل لاعب',GAMES.filter(x=>!NOPH.includes(x[0]))]].slice(0,S.duo?1:2).map(([a,b,l],i)=>`<section class="grp g${i}" data-t="${a}"><h3>${a}<small>${b}</small></h3><div class="board">${l.map(([id,cv,nm])=>{const d=S.done[id];return`<button data-v="${id}" class="tile ${id==='sketch'?'new':id==='poem'?'ntg':''} ${d==null?'':'w'+d}" ${d==null?'':'disabled'}><img src="th/${cv}.webp" alt="" decoding="async"><span>${nm}</span><b class="qk"></b>${i?'<u class="phb" title="تحتاج جوالات"></u>':''}${d==null?'':`<em>${d===2?'تعادل':tn(d)}</em>`}</button>`}).join('')}</div></section>`).join('')}</div>`;
 /* ───── قائمة ألعاب: يختارونها مرة وتشتغل ورا بعض ───── */
 let qa=false;
 /* شريط ينقص وبعده ينضغط الزر لحاله */

@@ -5,6 +5,8 @@ const coin='<i class="ecn"></i>';
 const thumbs=()=>[...new Set(DECKS.map(d=>d.cover))].filter(c=>c&&c!=='sa');
 const OK=new Set();
 const G={
+/* مخطوطة تنفتح وفيها أبيات */
+poem:{bg:'#2a0f0a,#7a2a1c',d:2400,h:()=>`<div class="e-pm"><b>؟</b>${N(4,i=>`<i style="--i:${i}"></i>`)}</div>`,s:[[80,'whoosh'],[500,'tap'],[800,'tap'],[1100,'bell'],[1110,'!']]},
 /* دروع تدور وتوقف على علامة استفهام */
 who:{bg:'#0b2f42,#1f6a8a',d:2400,h:()=>`${N(6,i=>`<i class="e-wd" style="--a:${i*60}deg;--f:${['#ff5a3c','#ffd257','#2f6bff','#1f8a6d','#fff','#c9402b'][i]}"></i>`)}<b class="e-wq">؟</b>`,s:[[80,'whoosh'],[500,'tap'],[800,'tap'],[1100,'hit'],[1110,'!']]},
 /* ملعب وجدول يتعبى */
